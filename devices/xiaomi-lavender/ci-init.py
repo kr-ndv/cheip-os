@@ -41,23 +41,23 @@ def main() -> int:
     )
     child.logfile_read = sys.stdout
 
-    default_prompt = re.compile(
-        r"(?:Work path|pmaports path|Channel|Vendor|Device codename|Kernel|"
-        r"Username|User interface|Extra packages|Provider(?: for [^:\r\n]*)?|"
-        r"Choose default locale for installation|Device hostname[^\r\n]*)"
-        r"(?:\s+\[[^\]\r\n]*\])?:\s*$"
-    )
+    # Current pmbootstrap prompts have descriptive text before
+    # their default value (e.g. "Location of the 'work' path.").
+    # Match the final [default]: token rather than hard-coding the label.
+    default_prompt = re.compile(r"\[[^\]\r\n]*\]:\s*$")
+    # These two device-selection prompts may have no default value.
+    device_prompt = re.compile(r"(?:Vendor|Device codename):\s*$")
     confirm_prompt = re.compile(r"\[(?:Y/n|y/N|y/n|N/y)\]\s*:?\s*$")
 
     prompt_count = 0
     while True:
         index = child.expect(
-            [default_prompt, confirm_prompt, pexpect.EOF, pexpect.TIMEOUT],
+            [default_prompt, device_prompt, confirm_prompt, pexpect.EOF, pexpect.TIMEOUT],
             timeout=900,
         )
-        if index == 2:
-            break
         if index == 3:
+            break
+        if index == 4:
             print("ERROR: pmbootstrap init prompt timed out.", file=sys.stderr)
             print(child.before[-4000:], file=sys.stderr)
             child.close(force=True)
@@ -71,7 +71,7 @@ def main() -> int:
             return 1
 
         prompt = child.before.rsplit("\n", 1)[-1] + child.after
-        answer = answer_for(prompt) if index == 0 else ""
+        answer = answer_for(prompt) if index in (0, 1) else ""
         child.sendline(answer)
         if answer:
             print(f"\n[lavender-ci] selected: {answer}", flush=True)
