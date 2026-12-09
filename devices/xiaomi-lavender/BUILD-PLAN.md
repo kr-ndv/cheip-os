@@ -47,13 +47,15 @@ A third-party SourceForge project named `lavender postmarketos builds` lists Pla
 
 ## Explicit blockers
 
-- Current pmaports recipe on the live upstream host has not yet been compared with the source mirror used during research.
+- Current pmaports recipe on the live upstream host has not yet been compared with the older public source mirror used during research. The SDM660 kernel source branch and Shenchao DTS have been checked separately.
 - Exact Shenchao variant selection inside the current pmbootstrap flow remains to be verified.
 - Stock ROM \`boot.img\` header/version and its partition metadata have not been inspected.
 - Fastboot USB communication from the Windows PC remains unresolved.
 - \`fastboot boot\` support, exact flash partition and a reliable recovery/restore procedure remain unverified.
 - No local build or device boot test has been performed.
 
+Kernel source branch: https://github.com/sdm660-mainline/linux/tree/qcom-sdm660-7.2.15
+Shenchao DTS: https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender-shenchao.dts
 SourceForge project listing: https://sourceforge.net/projects/lavender-postmarketos-builds/\n\n## Prohibited until separately reviewed and approved
 
 Do not run \`fastboot flash\`, \`fastboot erase\`, \`dd\` writes, bootloader unlock commands, format commands, or recovery restore commands as part of this build preparation. Do not put proprietary firmware, stock images, partition dumps, private keys or raw logs containing identifiers into this repository.
