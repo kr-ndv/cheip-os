@@ -1,40 +1,57 @@
-# Xiaomi Redmi Note 7S / Redmi Note 7 (`lavender`) — Cheip OS port
+# Xiaomi Redmi Note 7 / Redmi Note 7S (`lavender`) — Cheip OS port
 
 **Port status: `port` — research and preparation only.**  
 **Maintainer:** `kr-ndv`  
 **Hardware testing:** not started  
 **Cheip OS boot test:** not performed
 
-## Target
+## Target and confirmed handset identity
 
-- Retail target: Xiaomi Redmi Note 7S (India)
-- Device codename used by the Linux device support: `lavender`
-- postmarketOS device package: `device-xiaomi-lavender`
-- SoC family: Qualcomm Snapdragon 660 / SDM660
+- User's retail target: Xiaomi Redmi Note 7S (India)
+- Device codename reported by the handset: `lavender`
+- Android model properties: `Redmi Note 7` (model, vendor model and ODM model)
+- Board / SoC: Qualcomm Snapdragon 660 / SDM660
 - CPU architecture: `aarch64`
-- GPU family: Qualcomm Adreno 512
+- GPU: Qualcomm Adreno 512
+- RAM: approximately 4 GB (Android `MemTotal` report: 3,742,680 kB)
+- Display mode: 1080 × 2340 at 420 dpi
 
-The Redmi Note 7S is being targeted through the existing `lavender` device support. Before choosing a panel-specific kernel package or producing an install image, confirm the exact model/build and display-panel variant on the actual handset.
+The model and codename properties are consistent across the supplied read-only Android report and subsequent `getprop` output. The exact retail Note 7 vs Note 7S distinction is not independently proven; custom ROM properties can be normalized. This distinction does not change the current Linux target because both are being investigated as `lavender`. Do not use these software properties as proof of the physical display panel.
 
-## Existing Linux support found during initial research
+## Existing postmarketOS support — verified 2026-12-09
 
-- postmarketOS publishes a `device-xiaomi-lavender` package.
-- Separate device packages exist for BOE, Shenchao and Tianma display variants.
-- A postmarketOS kernel package named `linux-postmarketos-qcom-sdm660` is published.
-- Recent upstream DRM panel-driver work (October 2026) adds explicit Novatek NT36672A panel support for the Shenchao and Tianma panels used in `lavender`; the exact Shenchao panel model string is still unknown.
+Nura's current postmarketOS package index publishes:
 
-- The upstream Linux kernel source tree contains `sdm660-xiaomi-lavender.dts`.
+- `device-xiaomi-lavender` version `7-r2`, AArch64; package description: Xiaomi Redmi Note 7.
+- Three separate panel packages, all version `7-r2`: `device-xiaomi-lavender-kernel-boe`, `device-xiaomi-lavender-kernel-shenchao`, and `device-xiaomi-lavender-kernel-tianma`.
+- `linux-postmarketos-qcom-sdm660` version `7.2.15-r2`, described as a close-to-mainline kernel for Qualcomm Snapdragon 660.
 
-These are evidence that a Linux porting base exists; they do **not** prove that every hardware function works on this particular Redmi Note 7S, nor that Cheip OS has booted on it. The panel driver work and package variants must be matched to the handset's actual panel; do not select one by guesswork.
+These are published packages, not proof that a prebuilt image exists for this handset or that every subsystem works on this specific unit. The package build records show the device package was built 2026-10-11 and the SDM660 kernel package 2026-11-18.
 
-## Bring-up status
+The 2024 postmarketOS hardware-enablement merge request documents a major improvement over the original 2020 port: GPU acceleration, panel variants, modem, Wi-Fi and Bluetooth support were added to the lavender/SDM660 work. It describes two device-tree panel variants (Tianma and BOE) in that change; the current package index additionally exposes a Shenchao-specific package. Treat panel package names as choices that must be matched to the actual panel, not interchangeable options.
 
-No subsystem is marked as working until it is tested on this handset.
+The current upstream `lk2nd` supported-device list does not list Redmi Note 7 / `lavender` or SDM660. Therefore, **do not assume lk2nd is a ready-made boot path** for this phone. A custom lk2nd port would be a separate boot-chain project and is not the default plan.
+
+The user's Android report identifies an Android vendor kernel `4.19.325`; this is not the postmarketOS SDM660 kernel. The existence of the close-to-mainline kernel package is encouraging, but booting it on the actual phone remains untested.
+
+## Boot and install status
+
+- The supplied Android report lists the bootloader properties as locked / verified boot green, but explicitly warns that these properties are untrusted. Actual unlock state is **not confirmed**.
+- The device's supported postmarketOS boot/install procedure has not yet been verified against the current package recipe and the handset's actual bootloader.
+- No supported `fastboot boot` procedure has been demonstrated for this device in this project.
+- No lavender-specific prebuilt image was identified in the current Nura image listings during this research.
+- Do not flash or install anything based only on the package listing.
+
+A safe next check is to read the phone's actual Fastboot variables (product and unlock state) without flashing. This requires entering Fastboot mode, but the inspection commands themselves are read-only. Do not proceed to unlocking or flashing until backups and the recovery route have been reviewed and explicitly approved.
+
+## Bring-up status on this handset
+
+No subsystem is marked as working until tested on this exact phone.
 
 | Subsystem | Status |
 |---|---|
-| Boot chain / postmarketOS boot | Not tested |
-| Display and backlight | Not tested |
+| Boot chain / postmarketOS boot | Not tested; boot method unverified |
+| Display and backlight | Not tested; panel variant unknown |
 | Touchscreen | Not tested |
 | USB networking / SSH | Not tested |
 | Battery and charging | Not tested |
@@ -46,31 +63,41 @@ No subsystem is marked as working until it is tested on this handset.
 | Cameras | Not tested |
 | Suspend / resume | Not tested |
 
+## Cheip OS integration constraints
+
+Cheip OS's `docs/PORTING.md` requires plain postmarketOS to boot first, followed by hardware bring-up in the documented order. Only after that should Cheip OS packages be added.
+
+The repository's `docs/OTA.md` currently marks device-kernel build/sign integration and one-image-per-device installer integration as unfinished. Therefore this port should not add speculative Cheip OS kernel packaging or installer metadata yet. First establish a working postmarketOS boot and document the exact device install method.
+
 ## Safety and repository boundaries
 
 - Keep all device-specific Cheip OS changes inside this directory.
-- Do not add proprietary firmware blobs or private keys to Git.
+- Do not add proprietary firmware blobs, private keys, stock images, raw partition dumps, or private logs to Git.
 - Keep stock images, partition dumps, logs that may contain identifiers, and other device captures outside the repository.
-- Do not flash, erase, format, or write to phone partitions until the exact model, boot path, backups and recovery route have been checked and the user has approved the operation.
+- Do not flash, erase, format, unlock, or write to phone partitions until the exact boot path, backups and recovery route have been checked and the user has approved the operation.
 - Do not claim a subsystem is working, set a `tested` release version, or mark this port ready without real device testing.
-- Cheip OS's shared packages, release signing key, installer and OTA infrastructure remain outside this device port. The current OTA guide also notes that device-kernel build/sign integration is not yet complete.
+- Do not copy the Poco F1 (`beryllium`) port: it is an SDM845 device, not SDM660.
 
 ## Next steps
 
-1. Confirm the handset's exact model number, current software build and display-panel variant.
-2. Confirm the bootloader state and the supported postmarketOS boot method without writing to the device.
-3. Complete personal-data and stock-firmware backup planning before any unlock operation.
-4. Prepare a clean Linux/postmarketOS bring-up using the existing `lavender` device and SDM660 kernel support.
-5. Boot plain postmarketOS first; only then bring up and test hardware in the order specified in `docs/PORTING.md`.
-6. Integrate Cheip OS only after the postmarketOS base is stable.
+1. Inspect Fastboot product and unlock-state variables read-only; separately verify Xiaomi's current unlock requirements before any unlock attempt.
+2. Identify the display panel using a reliable device-side or physical method before selecting BOE, Shenchao or Tianma support.
+3. Review the current postmarketOS device recipe, kernel package and boot image format to establish the supported install/boot procedure.
+4. Complete personal-data and stock-firmware backup planning and confirm a recovery path.
+5. Prepare a Linux/postmarketOS build environment and build a plain console image using the existing `lavender` device and SDM660 kernel support.
+6. Boot plain postmarketOS first; only then bring up and test hardware in the order specified in `docs/PORTING.md`.
+7. Integrate Cheip OS only after the postmarketOS base is stable and the Cheip OS kernel/image pipeline gaps are addressed.
 
 ## Research references
 
-- [postmarketOS device package: device-xiaomi-lavender](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender)
-- [postmarketOS SDM660 kernel package](https://pkgs.nura.eco/package/main/postmarketos/aarch64/linux-postmarketos-qcom-sdm660)
+- [Nura: device-xiaomi-lavender 7-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender)
+- [Nura: BOE panel package 7-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender-kernel-boe)
+- [Nura: Shenchao panel package 7-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender-kernel-shenchao)
+- [Nura: Tianma panel package 7-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender-kernel-tianma)
+- [Nura: SDM660 close-to-mainline kernel 7.2.15-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/linux-postmarketos-qcom-sdm660)
+- [postmarketOS lavender hardware enablement history, MR 4897](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/4897)
+- [Original postmarketOS lavender port history, MR 1095](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/1095)
 - [Upstream Linux device tree: sdm660-xiaomi-lavender.dts](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/refs/heads/master/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender.dts)
-- [Upstream DRM panel-driver work for Shenchao and Tianma NT36672A panels (October 2026)](https://repo.or.cz/drm/drm-tip.git/commit/8258a37702b9b9cf27f5c0ea07625e3e6bd74f5a)
-- [postmarketOS lavender hardware enablement history](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/4897)
+- [Upstream DRM panel-driver work for Shenchao and Tianma NT36672A panels](https://repo.or.cz/drm/drm-tip.git/commit/8258a37702b9b9cf27f5c0ea07625e3e6bd74f5a)
+- [Current lk2nd supported-device list](https://github.com/msm8916-mainline/lk2nd/blob/main/Documentation/devices.md)
 - [LineageOS device information for lavender](https://lineageos.github.io/lineage_wiki/devices/lavender/)
-
-This README is a research log, not an installation guide. Commands and flashing instructions will be added only after they are verified for the actual handset.
