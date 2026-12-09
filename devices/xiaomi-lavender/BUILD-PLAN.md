@@ -114,8 +114,9 @@ Before any image installation, compare these references with the actual device's
 - The current Nura pmaports `main` recipe has been checked in the public source mirror. Before a local build, compare the exact checked-out pmaports commit with the documented recipe version and re-check that the package versions and config have not changed.
 - The Shenchao variant selection is documented by pmbootstrap; it still needs to be confirmed in the actual local `pmbootstrap init` output and resolved deviceinfo before building.
 - Stock ROM `boot.img` header/version and its partition metadata have not been inspected.
-- Fastboot USB communication from the Windows PC remains unresolved.
-- `fastboot boot` support, exact flash partition and a reliable recovery/restore procedure remain unverified.
+- The user has confirmed the bootloader is unlocked and the phone enters bootloader Fastboot mode (not FastbootD). Do not repeat basic codename/unlock/mode checks.
+- PC-to-Fastboot USB command communication and `fastboot boot` support remain unverified; mode entry alone does not prove either.
+- Exact flash partition and a reliable recovery/restore procedure remain unverified.
 - No local build or device boot test has been performed.
 
 TeamWin lavender recovery fstab: https://github.com/TeamWin/android_device_xiaomi_lavender/blob/android-9.0/recovery.fstab
@@ -160,3 +161,10 @@ A Windows ADB report was received from the target handset. The raw report is kep
 4. Select a regional stock Fastboot ROM only after confirming the exact model/region from trustworthy evidence. Do not restore or flash it as part of this check.
 5. Preserve `persist`, `persistbak`, `modemst1`, `modemst2`, `fsc`, `fsg`, `vbmeta`, and `vbmetabak`. The listing identifies their names only; no backup has been made.
 
+
+
+## Fastboot status update — 2026-12-09
+
+The user has confirmed directly that the bootloader is unlocked and the phone boots into the bootloader's Fastboot mode, not Android userspace FastbootD. This supersedes the earlier plan to establish unlock state through additional `getvar` checks. The Android ADB report's `green` / `locked` properties conflict with the direct confirmation and should be treated as unreliable or inherited Android-side values, not as a reason to re-check the already-confirmed state.
+
+Still not established: whether Windows `fastboot` can communicate with the handset over USB, whether this bootloader supports `fastboot boot`, and whether the generated postmarketOS boot image matches the device's boot-image header, DTB/DTBO and AVB requirements. No flash, erase, vbmeta write or temporary boot has been attempted or authorized.
