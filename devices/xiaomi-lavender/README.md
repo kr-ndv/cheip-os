@@ -106,7 +106,7 @@ The user's Fastboot commands currently fail on Windows, so no bootloader variabl
 - The supplied Android report lists bootloader properties that appear locked / verified boot green, but explicitly warns that these properties are untrusted. The user reports that the bootloader is unlocked because the handset is running a custom ROM and OrangeFox custom recovery. Treat unlocked status as user-reported, but not independently verified through Fastboot yet.
 - The device's supported postmarketOS boot/install procedure has not yet been verified against the current package recipe and the handset's actual bootloader. Fastboot commands have not yet succeeded from the user's Windows 11 PC; USB/driver or mode diagnosis remains open.
 - No supported `fastboot boot` procedure has been demonstrated for this device in this project.
-- No lavender-specific prebuilt image was identified in the current Nura image listings during this research.
+- No official lavender image was identified in the current Nura image listings during this research. A third-party SourceForge project lists Plasma Mobile/Desktop recovery ZIPs posted 2026-11-07, but its code page has no visible source commits and its recovery instructions are vague. These archives are treated as untrusted and must not be flashed; see [BUILD-PLAN.md](BUILD-PLAN.md).
 - Do not flash or install anything based only on the package listing.
 
 A safe next check is to read the phone's actual Fastboot variables (product and unlock state) without flashing. This requires entering Fastboot mode, but the inspection commands themselves are read-only. Do not proceed to unlocking or flashing until backups and the recovery route have been reviewed and explicitly approved.
@@ -176,6 +176,7 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 - [Xiaomi India: Redmi Note 7 specifications (eMMC 5.1)](https://www.mi.com/in/redmi-note-7/specs/)
 - [Public pmaports source mirror](https://github.com/pmOS-comet/pmaports/tree/master/device/testing/device-xiaomi-lavender)
 - [Nura: Shenchao package contents index](https://pkgs.nura.eco/contents?arch=aarch64&branch=main&file=&name=device-xiaomi-lavender-kernel-shenchao&page=1&path=&repo=postmarketos)
+- [Unverified third-party SourceForge lavender recovery ZIP listing — do not flash](https://sourceforge.net/projects/lavender-postmarketos-builds/)
 - [postmarketOS lavender hardware enablement history, MR 4897](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/4897)
 - [Original postmarketOS lavender port history, MR 1095](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/1095)
 - [Upstream Linux device tree: sdm660-xiaomi-lavender.dts](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/refs/heads/master/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender.dts)
