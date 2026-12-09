@@ -29,11 +29,11 @@ The host is currently Windows 11, with about 20 GB free and temporarily no inter
 3. Initialize pmbootstrap for the \`xiaomi-lavender\` postmarketOS device and a minimal console UI. Avoid a graphical UI for first bring-up.
 4. Before building, inspect the current pmaports \`device-xiaomi-lavender\` recipe and confirm exactly how pmbootstrap selects the Shenchao kernel subpackage and its suffixed deviceinfo. Do not assume that simply installing the base device package selects Shenchao.
 5. Build the SDM660 kernel and device package set through pmbootstrap. Confirm the resulting kernel release string, module tree, selected DTB and initramfs module list all agree. The Shenchao initramfs module list seen in the public source snapshot is \`msm\`, \`novatek-nvt-ts\`, \`panel-novatek-nt36672a\`, \`pmi8998_fg\`, \`qcom_smbx\`, and \`qcom-spmi-rradc\`; re-check it against the current upstream recipe at build time.
-6. Build a plain console postmarketOS root filesystem / boot image only after the correct Shenchao variant is confirmed. Keep full-disk encryption disabled for the first laboratory image unless there is a clear reason to enable it.
-7. Export the generated image artifacts to the host. Record checksums, pmbootstrap version, pmaports commit, kernel package version, device package version and build logs in a local notes file outside the public repository if logs could contain device identifiers.
-8. Analyze the generated Android boot image offline. Compare its header version, page size, offsets, DTB placement, kernel and ramdisk layout with the handset's own stock boot image. Do not infer compatibility from the generic pmaports \`deviceinfo\` values alone.
-9. Review the exact partition map, Fastboot behavior and a tested restore path. The reference deviceinfo uses a Fastboot flash method and generates a boot image; that is not proof that this handset supports \`fastboot boot\`.
-10. Only after all checks above, consider a one-time test boot or a flash plan. Any phone write needs a separate explicit approval after backup and recovery review.
+7. Build a plain console postmarketOS root filesystem / boot image only after the correct Shenchao variant is confirmed. Keep full-disk encryption disabled for the first laboratory image unless there is a clear reason to enable it.
+8. Export the generated image artifacts to the host. Record checksums, pmbootstrap version, pmaports commit, kernel package version, device package version and build logs in a local notes file outside the public repository if logs could contain device identifiers.
+9. Analyze the generated Android boot image offline. Compare its header version, page size, offsets, DTB placement, kernel and ramdisk layout with the handset's own stock boot image. Do not infer compatibility from the generic pmaports \`deviceinfo\` values alone.
+10. Review the exact partition map, Fastboot behavior and a tested restore path. The reference deviceinfo uses a Fastboot flash method and generates a boot image; that is not proof that this handset supports \`fastboot boot\`.
+11. Only after all checks above, consider a one-time test boot or a flash plan. Any phone write needs a separate explicit approval after backup and recovery review.
 
 ## Important kernel-version note
 
@@ -48,7 +48,7 @@ A third-party SourceForge project named `lavender postmarketos builds` lists Pla
 ## Explicit blockers
 
 - Current pmaports recipe on the live upstream host has not yet been compared with the older public source mirror used during research. The SDM660 kernel source branch and Shenchao DTS have been checked separately.
-- Exact Shenchao variant selection inside the current pmbootstrap flow remains to be verified.
+- The Shenchao variant selection is documented by pmbootstrap; it still needs to be confirmed in the actual local `pmbootstrap init` output and resolved deviceinfo before building.
 - Stock ROM \`boot.img\` header/version and its partition metadata have not been inspected.
 - Fastboot USB communication from the Windows PC remains unresolved.
 - \`fastboot boot\` support, exact flash partition and a reliable recovery/restore procedure remain unverified.
