@@ -54,8 +54,12 @@ A third-party SourceForge project named `lavender postmarketos builds` lists Pla
 - \`fastboot boot\` support, exact flash partition and a reliable recovery/restore procedure remain unverified.
 - No local build or device boot test has been performed.
 
+pmbootstrap command documentation: https://docs.nura.eco/pmbootstrap/main/usage.html
+pmbootstrap multi-kernel selection source: https://gitlab.com/postmarketOS/pmbootstrap/-/blob/bd4a7d5d3f2c6fcdc7d42abeee1fd69d505db835/pmb/config/init.py
 Kernel source branch: https://github.com/sdm660-mainline/linux/tree/qcom-sdm660-7.2.15
 Shenchao DTS: https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender-shenchao.dts
-SourceForge project listing: https://sourceforge.net/projects/lavender-postmarketos-builds/\n\n## Prohibited until separately reviewed and approved
+SourceForge project listing: https://sourceforge.net/projects/lavender-postmarketos-builds/
+
+## Prohibited until separately reviewed and approved
 
 Do not run \`fastboot flash\`, \`fastboot erase\`, \`dd\` writes, bootloader unlock commands, format commands, or recovery restore commands as part of this build preparation. Do not put proprietary firmware, stock images, partition dumps, private keys or raw logs containing identifiers into this repository.
