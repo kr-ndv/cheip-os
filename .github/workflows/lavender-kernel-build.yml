@@ -47,8 +47,6 @@ jobs:
           echo "PMBOOTSTRAP=$HOME/.local/bin/pmbootstrap" >> "$GITHUB_ENV"
 
       - name: Initialize pmbootstrap and select Shenchao variant
-        env:
-          PMBOOTSTRAP: ${{ runner.temp }}/pmbootstrap
         run: |
           python3 devices/xiaomi-lavender/ci-init.py
           pmbootstrap config device xiaomi-lavender
