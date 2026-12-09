@@ -1,0 +1,27 @@
+{
+  "name": "Xiaomi Redmi Note 7 / Redmi Note 7S",
+  "codename": "xiaomi-lavender",
+  "arch": "aarch64",
+  "pmos_device": "xiaomi-lavender",
+  "status": "port",
+  "maintainer": "kr-ndv",
+  "works": [],
+  "missing": [
+    "display",
+    "touch",
+    "usb-networking",
+    "storage",
+    "battery",
+    "charging",
+    "wifi",
+    "bluetooth",
+    "gpu",
+    "sensors",
+    "modem",
+    "audio",
+    "camera",
+    "suspend"
+  ],
+  "install": "emmc",
+  "notes": "Initial port metadata only. No hardware subsystem has been tested under postmarketOS or Cheip OS on this handset. The missing list means not yet verified, not confirmed broken. The eMMC install field describes the phone's internal storage type; it does not authorize or document a flash procedure. The current postmarketOS kernel package and Shenchao DTB are published, but a local build, boot image validation, install method and recovery procedure are still pending."
+}
