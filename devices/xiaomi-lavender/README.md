@@ -38,7 +38,7 @@ Nura's current postmarketOS package index publishes:
 
 - `device-xiaomi-lavender` version `7-r2`, AArch64; package description: Xiaomi Redmi Note 7.
 - Three separate panel packages, all version `7-r2`: `device-xiaomi-lavender-kernel-boe`, `device-xiaomi-lavender-kernel-shenchao`, and `device-xiaomi-lavender-kernel-tianma`.
-- `linux-postmarketos-qcom-sdm660` version `7.0.14-r2`, described as a close-to-mainline kernel for Qualcomm Snapdragon 660.
+- `linux-postmarketos-qcom-sdm660` version `7.2.15-r2`, described as a close-to-mainline kernel for Qualcomm Snapdragon 660 (Nura main package record, built 2026-11-18).
 
 These are published packages, not proof that a prebuilt image exists for this handset or that every subsystem works on this specific unit. The package build records show the device and panel packages were built 2026-10-11; the current Nura package page reports the SDM660 kernel package as `7.0.14-r2`.
 
@@ -64,7 +64,25 @@ The SDM660 SoC package provides an Adreno quirk script. The upstream pmaports hi
 
 The firmware package is marked proprietary. Do not copy its firmware files into this repository or redistribute them. Consume the supported postmarketOS package through its normal build/package mechanism if licensing and repository policy permit.
 
-The Shenchao panel package depends on `linux-postmarketos-qcom-sdm660`. Its package metadata describes it as the Redmi Note 7 Shenchao-panel variant. The published package-content index lists four installed paths: `/usr/share/deviceinfo/device-xiaomi-lavender-kernel-shenchao`, `/usr/share/deviceinfo/deviceinfo`, `/usr/share/mkinitfs/files/00-device-xiaomi-lavender-modules.files`, and `/usr/share/mkinitfs/modules/00-device-xiaomi-lavender.modules`. The index confirms that these files are packaged, but does not expose their contents in the page view available during this research. Their exact DTB selection, module names and initramfs contents therefore remain unverified.
+The Shenchao panel package depends on `linux-postmarketos-qcom-sdm660`. Its package metadata describes it as the Redmi Note 7 Shenchao-panel variant. The published package-content index lists four installed paths: `/usr/share/deviceinfo/device-xiaomi-lavender-kernel-shenchao`, `/usr/share/deviceinfo/deviceinfo`, `/usr/share/mkinitfs/files/00-device-xiaomi-lavender-modules.files`, and `/usr/share/mkinitfs/modules/00-device-xiaomi-lavender.modules`. The public pmaports source snapshot inspected for this research contains the matching Shenchao module list: `msm`, `novatek-nvt-ts`, `panel-novatek-nt36672a`, `pmi8998_fg`, `qcom_smbx`, and `qcom-spmi-rradc`. Its Shenchao and Tianma module lists are identical in that snapshot. The base package's `kernel-cmdline.conf` contains `msm.prefer_mdp5=false`. These source files came from a public mirror whose kernel recipe is older than the currently published Nura kernel, so confirm the current upstream file contents before using them to generate a final image.
+
+## Detailed deviceinfo and kernel-output review — 2026-12-09
+
+A publicly mirrored pmaports device recipe exposes the lavender deviceinfo values used by its Android/fastboot-oriented port. This is a source snapshot, not yet verified byte-for-byte against the live GitLab source revision used for Nura's current build:
+
+- Shenchao DTB selector: `qcom/sdm660-xiaomi-lavender-shenchao`; BOE and Tianma selectors are separately named.
+- `deviceinfo_append_dtb="true"`, `deviceinfo_arch="aarch64"`, display 1080 × 2340.
+- `deviceinfo_flash_method="fastboot"`, `deviceinfo_flash_kernel_on_update="true"`, `deviceinfo_flash_fastboot_partition_vbmeta="vbmeta"`.
+- `deviceinfo_generate_bootimg="true"`, `deviceinfo_generate_extlinux_config="true"`, `deviceinfo_flash_sparse="true"`.
+- Legacy Android boot-image address values in that snapshot: base `0x00000000`, kernel `0x00008000`, ramdisk `0x01000000`, second `0x00f00000`, tags `0x00000100`, page size `4096`.
+
+The `devicepkg-dev` helper source shows how the kernel subpackage selects the suffixed deviceinfo values, installs the chosen initramfs module list and replaces the generic deviceinfo symlink. The Shenchao module list includes the Novatek touchscreen and NT36672A panel modules plus Qualcomm/PMI power-related modules. This tells us what the reference port intends to load early; it is not proof that every corresponding device works.
+
+The current Nura kernel package is newer than the mirrored APKBUILD snapshot: Nura lists `7.2.15-r2`, build date 2026-11-18. Its published contents include `/boot/vmlinuz`, `/boot/vmlinuz.efi`, and all three lavender DTBs: `sdm660-xiaomi-lavender-boe.dtb`, `sdm660-xiaomi-lavender-shenchao.dtb`, and `sdm660-xiaomi-lavender-tianma.dtb`. This is strong evidence the current binary kernel package contains a matching Shenchao DTB and kernel outputs. It does not reveal the exact current APKBUILD source or prove that the generated boot image matches this phone's bootloader expectations.
+
+The older mirrored kernel recipe (6.17.4) uses the SDM660 mainline kernel source tree, builds `Image.gz`, installs it as `/boot/vmlinuz`, also installs `vmlinuz.efi`, and installs DTBs and kernel modules. Because Nura has since published 7.2.15-r2, treat the older recipe only as an explanation of the packaging pattern, not as the version to build.
+
+**Boot-image facts still not established:** the current exact mkbootimg arguments/header version, OS version/patch-level fields, stock boot image header format, exact partition name for any kernel write, whether `fastboot boot` is supported, and the actual bootloader's ability to accept the resulting image. These require the live build recipe and/or inspection of this handset's stock boot image and Fastboot behavior. The deviceinfo's `fastboot` flash method is not evidence that temporary boot is supported.
 
 ## Boot-image strategy research — 2026-12-09
 
@@ -129,8 +147,8 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 
 ## Next steps
 
-1. Obtain the exact Shenchao deviceinfo fragment and initramfs module/file-list contents from the pmaports/APKBrowser source, then trace the selected DTB and kernel package configuration.
-2. Review the complete current device recipe and kernel build recipe, including the actual `mkbootimg` command/header configuration, to establish the supported image format and install method.
+1. Reconcile the public source mirror with the current live GitLab pmaports revision, especially the Shenchao deviceinfo and the 7.2.15 kernel APKBUILD.
+2. Inspect this handset's stock boot image header and confirm the exact partition/bootloader behavior before preparing a test image.
 3. Diagnose the Windows Fastboot connection only if needed for read-only product/unlock queries; the user reports an unlocked bootloader, so do not start an unlock procedure.
 4. Complete personal-data and stock-firmware backup planning and confirm a recovery path.
 5. When the PC has internet access and a suitable Linux build environment, prepare the build workspace and build a plain console image using the existing `lavender` device and SDM660 kernel support.
@@ -143,7 +161,9 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 - [Nura: BOE panel package 7-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender-kernel-boe)
 - [Nura: Shenchao panel package 7-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender-kernel-shenchao)
 - [Nura: Tianma panel package 7-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender-kernel-tianma)
-- [Nura: SDM660 close-to-mainline kernel package](https://pkgs.nura.eco/package/main/postmarketos/aarch64/linux-postmarketos-qcom-sdm660)
+- [Nura: SDM660 close-to-mainline kernel 7.2.15-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/linux-postmarketos-qcom-sdm660)
+- [Nura: current SDM660 kernel package contents](https://pkgs.nura.eco/contents?arch=aarch64&branch=main&file=&name=linux-postmarketos-qcom-sdm660&page=1&path=&repo=postmarketos)
+- [Public pmaports source mirror](https://github.com/pmOS-comet/pmaports/tree/master/device/testing/device-xiaomi-lavender)
 - [Nura: Shenchao package contents index](https://pkgs.nura.eco/contents?arch=aarch64&branch=main&file=&name=device-xiaomi-lavender-kernel-shenchao&page=1&path=&repo=postmarketos)
 - [postmarketOS lavender hardware enablement history, MR 4897](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/4897)
 - [Original postmarketOS lavender port history, MR 1095](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/1095)
