@@ -1,15 +1,15 @@
 # Lavender port — build preparation plan
 
-**Purpose:** prepare a reproducible plain-postmarketOS build for the Redmi Note 7 / Note 7S (\`lavender\`), before adding Cheip OS. This document is a host-side build plan only. It does not authorize flashing, partition writes, bootloader changes or firmware extraction.
+**Purpose:** prepare a reproducible plain-postmarketOS build for the Redmi Note 7 / Note 7S (`lavender`), before adding Cheip OS. This document is a host-side build plan only. It does not authorize flashing, partition writes, bootloader changes or firmware extraction.
 
 ## Current known target
 
-- postmarketOS device package: \`device-xiaomi-lavender\`, package version \`7-r2\`.
-- Panel package to select first: \`device-xiaomi-lavender-kernel-shenchao\`, version \`7-r2\`.
-- Kernel package currently published by Nura: \`linux-postmarketos-qcom-sdm660\`, version \`7.2.15-r2\`; its module directory is \`/usr/lib/modules/7.2.15-sdm660\`.
-- The published kernel package contains \`/boot/vmlinuz\`, \`/boot/vmlinuz.efi\` and the matching DTB \`/boot/dtbs/qcom/sdm660-xiaomi-lavender-shenchao.dtb\`, alongside BOE and Tianma DTBs.
-- The phone's running Android kernel command line contains \`mdss_dsi_nt36672a_shenchao_fhdplus_video\`, so Shenchao is the evidence-based first panel target.
-- The device package depends on the lavender firmware package, Adreno firmware, \`mkbootimg\`, \`msm-firmware-loader\` and SDM660 SoC / remoteproc packages. The lavender firmware package is proprietary; consume it through the supported package system and do not commit or redistribute blobs.
+- postmarketOS device package: `device-xiaomi-lavender`, package version `7-r2`.
+- Panel package to select first: `device-xiaomi-lavender-kernel-shenchao`, version `7-r2`.
+- Kernel package currently published by Nura: `linux-postmarketos-qcom-sdm660`, version `7.2.15-r2`; its module directory is `/usr/lib/modules/7.2.15-sdm660`.
+- The published kernel package contains `/boot/vmlinuz`, `/boot/vmlinuz.efi` and the matching DTB `/boot/dtbs/qcom/sdm660-xiaomi-lavender-shenchao.dtb`, alongside BOE and Tianma DTBs.
+- The phone's running Android kernel command line contains `mdss_dsi_nt36672a_shenchao_fhdplus_video`, so Shenchao is the evidence-based first panel target.
+- The device package depends on the lavender firmware package, Adreno firmware, `mkbootimg`, `msm-firmware-loader` and SDM660 SoC / remoteproc packages. The lavender firmware package is proprietary; consume it through the supported package system and do not commit or redistribute blobs.
 
 Package publication proves that the build inputs and matching DTB exist in the postmarketOS package ecosystem. It does **not** prove that a locally generated image has been built, that the phone boots it, or that all hardware functions.
 
@@ -25,20 +25,27 @@ The host is currently Windows 11, with about 20 GB free and temporarily no inter
 ## Build sequence once the PC has internet and sufficient storage
 
 1. Prepare a supported Linux host (native Linux or VirtualBox VM). Confirm available RAM and disk before installing tools.
-2. Obtain the current official pmbootstrap checkout and let pmbootstrap create/update its pmaports checkout. Use the current \`main\` source state at build time rather than relying on a stale mirror.
-3. Initialize pmbootstrap for the \`xiaomi-lavender\` postmarketOS device and a minimal console UI. Avoid a graphical UI for first bring-up.
-4. During \`pmbootstrap init\`, select the \`shenchao\` kernel variant when prompted. pmbootstrap supports multiple device kernel variants and lists them for selection; this device defines BOE, Shenchao and Tianma options.
-5. Run \`pmbootstrap deviceinfo_parse --kernel shenchao xiaomi-lavender\` and inspect the resolved values. Confirm that the active DTB resolves to \`qcom/sdm660-xiaomi-lavender-shenchao\` and that the selected kernel package dependency is \`linux-postmarketos-qcom-sdm660\`.
-6. Build the SDM660 kernel and device package set through pmbootstrap. Confirm the resulting kernel release string, module tree, selected DTB and initramfs module list all agree. The Shenchao initramfs module list seen in the public source snapshot is \`msm\`, \`novatek-nvt-ts\`, \`panel-novatek-nt36672a\`, \`pmi8998_fg\`, \`qcom_smbx\`, and \`qcom-spmi-rradc\`; re-check it against the current upstream recipe at build time.
+2. Obtain the current official pmbootstrap checkout and let pmbootstrap create/update its pmaports checkout. Use the current `main` source state at build time rather than relying on a stale mirror.
+3. Initialize pmbootstrap on the Nura `main` channel for the `xiaomi-lavender` postmarketOS device and a minimal console UI. Avoid a graphical UI for first bring-up. The `main` channel is chosen because the verified Shenchao and SDM660 packages are published there; it is a rolling development channel, not a stable release.
+4. Select the `shenchao` kernel variant if prompted, then set it explicitly and confirm the state:
+
+   ```sh
+   pmbootstrap config kernel shenchao
+   pmbootstrap status
+   ```
+
+   This device defines BOE, Shenchao and Tianma variants. Do not proceed unless the selected device is `xiaomi-lavender` and the selected kernel variant is `shenchao`.
+5. Run `pmbootstrap deviceinfo_parse --kernel shenchao xiaomi-lavender` and inspect the resolved values. Confirm that the active DTB resolves to `qcom/sdm660-xiaomi-lavender-shenchao`, that boot-image generation is enabled, and that the selected kernel package dependency is `linux-postmarketos-qcom-sdm660`.
+6. Build the SDM660 kernel and device package set through pmbootstrap. Confirm the resulting kernel release string, module tree, selected DTB and initramfs module list all agree. The Shenchao initramfs module list seen in the public source snapshot is `msm`, `novatek-nvt-ts`, `panel-novatek-nt36672a`, `pmi8998_fg`, `qcom_smbx`, and `qcom-spmi-rradc`; re-check it against the current upstream recipe at build time.
 7. Build a plain console postmarketOS root filesystem / boot image only after the correct Shenchao variant is confirmed. Keep full-disk encryption disabled for the first laboratory image unless there is a clear reason to enable it.
 8. Export the generated image artifacts to the host. Record checksums, pmbootstrap version, pmaports commit, kernel package version, device package version and build logs in a local notes file outside the public repository if logs could contain device identifiers.
-9. Analyze the generated Android boot image offline. Compare its header version, page size, offsets, DTB placement, kernel and ramdisk layout with the handset's own stock boot image. Do not infer compatibility from the generic pmaports \`deviceinfo\` values alone.
-10. Review the exact partition map, Fastboot behavior and a tested restore path. The reference deviceinfo uses a Fastboot flash method and generates a boot image; that is not proof that this handset supports \`fastboot boot\`.
+9. Analyze the generated Android boot image offline. Compare its header version, page size, offsets, DTB placement, kernel and ramdisk layout with the handset's own stock boot image. Do not infer compatibility from the generic pmaports `deviceinfo` values alone.
+10. Review the exact partition map, Fastboot behavior and a tested restore path. The reference deviceinfo uses a Fastboot flash method and generates a boot image; that is not proof that this handset supports `fastboot boot`.
 11. Only after all checks above, consider a one-time test boot or a flash plan. Any phone write needs a separate explicit approval after backup and recovery review.
 
 ## Important kernel-version note
 
-Nura's current published SDM660 package is \`7.2.15-r2\`. Newer upstream Linux 7.3 stable releases exist, while the currently published SDM660-specific package remains at 7.2.15-r2. For the first device bring-up, do not arbitrarily replace the known SDM660 package with generic 7.3 sources: first verify that the SDM660-specific kernel tree, panel drivers, DTBs and pmaports recipe have a compatible maintained update. A newer generic kernel version is not automatically a drop-in replacement for this device port.
+Nura's current published SDM660 package is `7.2.15-r2`. Newer upstream Linux 7.3 stable releases exist, while the currently published SDM660-specific package remains at 7.2.15-r2. For the first device bring-up, do not arbitrarily replace the known SDM660 package with generic 7.3 sources: first verify that the SDM660-specific kernel tree, panel drivers, DTBs and pmaports recipe have a compatible maintained update. A newer generic kernel version is not automatically a drop-in replacement for this device port.
 
 ## Unofficial prebuilt archive found — do not flash
 
@@ -60,13 +67,16 @@ The analyzer also supports recovery images. Record the reported header version, 
 
 There is also a regional firmware mismatch to resolve before choosing a stock restore package. The phone was sold as a Redmi Note 7S in India, where firmware listings show a separate India `QFGINXM` build; the reported `QFGMIXM` string is Global. Do not download or restore a Global ROM solely because that vendor property appears in the report. Verify the handset's current full build string and original sales region first. Neither fingerprint string nor region has been independently verified from the bootloader or original packaging.
 
+
+The handset family launched with Android 9 (Pie); the supplied report shows a later MIUI 12.5 Android 10 vendor base. AOSP specifies boot header v1 for devices launched with Android 9 and v2 for devices launched with Android 10. Treat v1 as the first comparison hypothesis for this device family, not as a confirmed value: the actual stock/recovery boot image must be inspected before selecting the generated header version.
+
 ## Explicit blockers
 
 - Current pmaports recipe on the live upstream host has not yet been compared with the older public source mirror used during research. The SDM660 kernel source branch and Shenchao DTS have been checked separately.
 - The Shenchao variant selection is documented by pmbootstrap; it still needs to be confirmed in the actual local `pmbootstrap init` output and resolved deviceinfo before building.
-- Stock ROM \`boot.img\` header/version and its partition metadata have not been inspected.
+- Stock ROM `boot.img` header/version and its partition metadata have not been inspected.
 - Fastboot USB communication from the Windows PC remains unresolved.
-- \`fastboot boot\` support, exact flash partition and a reliable recovery/restore procedure remain unverified.
+- `fastboot boot` support, exact flash partition and a reliable recovery/restore procedure remain unverified.
 - No local build or device boot test has been performed.
 
 pmbootstrap command documentation (includes `bootimg_analyze`): https://docs.nura.eco/pmbootstrap/main/usage.html
@@ -82,4 +92,4 @@ SourceForge project listing: https://sourceforge.net/projects/lavender-postmarke
 
 ## Prohibited until separately reviewed and approved
 
-Do not run \`fastboot flash\`, \`fastboot erase\`, \`dd\` writes, bootloader unlock commands, format commands, or recovery restore commands as part of this build preparation. Do not put proprietary firmware, stock images, partition dumps, private keys or raw logs containing identifiers into this repository.
+Do not run `fastboot flash`, `fastboot erase`, `dd` writes, bootloader unlock commands, format commands, or recovery restore commands as part of this build preparation. Do not put proprietary firmware, stock images, partition dumps, private keys or raw logs containing identifiers into this repository.
