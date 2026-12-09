@@ -50,7 +50,7 @@ The live Nura pmaports `main` recipe has now been checked directly in the public
 - `device/testing/device-xiaomi-lavender/APKBUILD` is version `7-r2` and creates three kernel subpackages: `kernel-boe`, `kernel-shenchao`, and `kernel-tianma`. Each kernel subpackage depends on `linux-postmarketos-qcom-sdm660`.
 - The deviceinfo defines three explicit DTB variants: `qcom/sdm660-xiaomi-lavender-boe`, `qcom/sdm660-xiaomi-lavender-shenchao`, and `qcom/sdm660-xiaomi-lavender-tianma`. It sets `deviceinfo_append_dtb="true"`, `deviceinfo_generate_bootimg="true"`, and `deviceinfo_flash_method="fastboot"`.
 - The boot-image recipe values in that deviceinfo are base `0x00000000`, kernel offset `0x00008000`, ramdisk offset `0x01000000`, second offset `0x00f00000`, tags offset `0x00000100`, and page size `4096`. These are the current pmaports generator inputs; they are **not** proof that the resulting image is compatible with this handset's currently installed boot chain.
-- The recipe sets `deviceinfo_flash_fastboot_partition_vbmeta="vbmeta"`. Treat vbmeta as part of the generated device configuration and inspect the resulting pmbootstrap flash plan. Do not infer that a vbmeta write is needed or safe for this phone.
+- The recipe sets `deviceinfo_flash_fastboot_partition_vbmeta="vbmeta"`. Nura's deviceinfo reference defines this as the AVB partition to receive a custom vbmeta image with the verity flag disabled. Treat this as a potentially consequential write path, not a harmless setting; see the dedicated vbmeta safety section below.
 - `kernel-cmdline.conf` contains `msm.prefer_mdp5=false`. The Shenchao and Tianma initramfs module lists are identical: `msm`, `novatek-nvt-ts`, `panel-novatek-nt36672a`, `pmi8998_fg`, `qcom_smbx`, and `qcom-spmi-rradc`.
 - The current SDM660 kernel APKBUILD is version `7.2.15-r2`, builds tag `v7.2.15-sdm660` with LLVM/Clang, and packages `/boot/vmlinuz`, `/boot/vmlinuz.efi`, modules and Qualcomm DTBs. The device package's `mkbootimg` dependency and `deviceinfo_generate_bootimg` setting establish the intended Android boot-image generation route.
 - The matching packaged kernel config explicitly enables `CONFIG_DRM_MSM=m`, `CONFIG_DRM_MSM_MDP5=y`, `CONFIG_DRM_MSM_DPU=y`, `CONFIG_DRM_MSM_DSI=y`, `CONFIG_DRM_PANEL_NOVATEK_NT36672A=m`, and `CONFIG_TOUCHSCREEN_NOVATEK_NVT_TS=m`. It also has `CONFIG_QCOM_SPMI_RRADC=m`. This is stronger evidence than merely finding driver source files: the published kernel build configuration selects the relevant display and touch modules. It still does not prove the modules load or that the display works on the handset.
@@ -73,6 +73,14 @@ Nura's current published SDM660 package is `7.2.15-r2`. Newer upstream Linux 7.3
 A third-party SourceForge project named `lavender postmarketos builds` lists Plasma Mobile and Plasma Desktop recovery ZIPs for lavender, posted 2026-11-07. The project page shows no source commits, provides only vague recovery-flashing instructions, and lists a password for the archives. The Plasma Mobile download page publishes a SHA-256 digest and says it was malware-scanned, but neither item proves who built it, what source revision it contains, whether it selects the Shenchao DTB, or whether its installer is safe for this phone.
 
 **Decision:** do not use these ZIPs as the first boot image or flash them through OrangeFox. Treat them as untrusted until the source tree, build recipe, archive contents, installer script and hardware variant can be independently audited. The project is a lead for further research only, not a replacement for our reproducible build.
+
+## Verified-boot / vbmeta handling
+
+Nura's current deviceinfo reference explains that `deviceinfo_flash_fastboot_partition_vbmeta` identifies the AVB partition to receive a custom `vbmeta.img` with the verity flag disabled. pmbootstrap exposes a separate `flasher flash_vbmeta` action. Therefore the lavender recipe's `vbmeta` value is not just descriptive metadata: it identifies a potentially consequential write path.
+
+**Do not run `pmbootstrap flasher flash_vbmeta` for this phone as part of initial bring-up.** First establish the handset's actual AVB state, current vbmeta contents/chain, bootloader acceptance rules, and whether the port genuinely needs modified vbmeta. A community LineageOS BoardConfig that enables AVB and a generic pmaports deviceinfo setting do not prove that writing the generated vbmeta image is necessary or safe for this particular installation.
+
+pmbootstrap also documents `pmbootstrap flasher boot` as a temporary boot action, but the existence of that command does not prove that this handset's Fastboot implementation supports it. Any future temporary-boot attempt still requires a compatible boot image, a working Fastboot connection and a verified recovery plan.
 
 ## Stock boot-image and ROM-region investigation
 
@@ -113,7 +121,8 @@ Before any image installation, compare these references with the actual device's
 TeamWin lavender recovery fstab: https://github.com/TeamWin/android_device_xiaomi_lavender/blob/android-9.0/recovery.fstab
 TeamWin lavender recovery BoardConfig: https://github.com/TeamWin/android_device_xiaomi_lavender/blob/android-9.0/BoardConfig.mk
 LineageOS lavender BoardConfig (AVB and separate DTBO reference): https://github.com/LineageOS/android_device_xiaomi_lavender/blob/lineage-20/BoardConfig.mk
-pmbootstrap command documentation (includes bootimg_analyze): https://docs.nura.eco/pmbootstrap/main/usage.html
+Nura deviceinfo reference (vbmeta semantics): https://docs.nura.eco/pmaports/main/packaging/device-packages/deviceinfo-reference.html
+pmbootstrap command documentation (bootimg_analyze, flasher boot and flash_vbmeta): https://docs.nura.eco/pmbootstrap/main/usage.html
 AOSP boot image header versions: https://source.android.com/docs/core/architecture/bootloader/boot-image-header
 Redmi Note 7 / 7S regional firmware reference: https://xmfirmwareupdater.com/miui/lavender/
 pmbootstrap multi-kernel selection source: https://gitlab.com/postmarketOS/pmbootstrap/-/blob/bd4a7d5d3f2c6fcdc7d42abeee1fd69d505db835/pmb/config/init.py
