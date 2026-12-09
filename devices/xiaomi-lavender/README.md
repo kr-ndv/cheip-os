@@ -135,6 +135,18 @@ Before any device write or test boot, verify from the exact current pmaports rec
 
 The user's Fastboot commands currently fail on Windows, so no bootloader variables or boot-image capability have been confirmed through Fastboot. The user reports the bootloader is unlocked and OrangeFox is installed; no assumption about temporary boot support should be made from that alone.
 
+## Live handset report — 2026-12-09
+
+A read-only ADB report has now been collected from the actual handset. It confirms `lavender`, Redmi Note 7, Qualcomm SDM660 and ARM64. The kernel command line explicitly selects the Shenchao NT36672A panel and reports DTBO index 7; that index is recorded as a boot-time clue, not a new-image DTB selection instruction.
+
+The live partition map includes single `boot` and `recovery` partitions, `dtbo`/`dtbobak`, `vbmeta`/`vbmetabak), plus `persist`, `modemst1`, `modemst2`, `fsc` and `fsg`. No A/B boot partition names or slot suffix were reported, supporting a non-A/B layout. Partition sizes and contents remain unknown.
+
+System/vendor properties report Android 17 / SDK 37 but fingerprints retain an Android 10-era `QFGMIXM` string and vendor API level 28. These values conflict; custom-ROM properties may be inherited or rewritten. Do not use them alone to select a ROM region or boot-image header.
+
+Boot-state evidence is contradictory: Android properties say verified boot green and locked, while the raw kernel command line says `androidboot.verifiedbootstate=orange`. AOSP defines orange as unlocked and green as locked/OEM-verified. Therefore the actual bootloader state remains **unverified** until read-only Fastboot queries can be obtained. No lock/unlock or flashing command is authorized.
+
+The raw report is intentionally not committed because the kernel command line contains device-unique identifiers. Sanitized interpretation and follow-up checks are recorded in [BUILD-PLAN.md](BUILD-PLAN.md).
+
 ## Boot and install status
 
 - The supplied Android report lists bootloader properties that appear locked / verified boot green, but explicitly warns that these properties are untrusted. The user reports that the bootloader is unlocked because the handset is running a custom ROM and OrangeFox custom recovery. Treat unlocked status as user-reported, but not independently verified through Fastboot yet.
