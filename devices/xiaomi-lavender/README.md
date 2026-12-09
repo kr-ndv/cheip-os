@@ -97,6 +97,8 @@ The mirror provenance is now explicit: `pmOS-comet/pmaports` has one `master` br
 
 **Boot-image facts still not established:** the current exact mkbootimg arguments/header version, OS version/patch-level fields, stock boot image header format, exact partition name for any kernel write, whether `fastboot boot` is supported, and the actual bootloader's ability to accept the resulting image. These require the live build recipe and/or inspection of this handset's stock boot image and Fastboot behavior. The deviceinfo's `fastboot` flash method is not evidence that temporary boot is supported.
 
+Xiaomi's launch-era Redmi Note 7 software was Android 9 (Pie), while this handset's supplied report identifies a later MIUI 12.5 Android 10 vendor base. AOSP specifies boot header v1 for devices launched with Android 9 and v2 for devices launched with Android 10. Therefore, do not infer header v2 solely from the later Android 10 vendor fingerprint: v1 is the more relevant initial hypothesis for this device family. The actual stock/recovery boot image must still be analyzed before selecting any output header version.
+
 ## Boot-image strategy research — 2026-12-09
 
 The published postmarketOS device-package metadata shows that the lavender device package depends on `mkbootimg` and the SDM660 kernel package. A pmaports recipe history also shows the deviceinfo selecting a Qualcomm SDM660 lavender DTB, enabling DTB append, and enabling kernel flashing on update. This establishes that the maintained port is designed around the Android boot-image/deviceinfo workflow; it does not by itself prove that a generated image can be safely booted on this handset.
@@ -192,6 +194,7 @@ See [BUILD-PLAN.md](BUILD-PLAN.md) for the staged host-side build procedure and 
 - [Public pmaports snapshot mirror (latest commit 2026-03-11; not the current Nura source tree)](https://github.com/pmOS-comet/pmaports/tree/master/device/testing/device-xiaomi-lavender)
 - [pmbootstrap usage and image export documentation](https://docs.nura.eco/pmbootstrap/main/usage.html)
 - [Android Open Source Project: boot image header versions](https://source.android.com/docs/core/architecture/bootloader/boot-image-header)
+- [Redmi Note 7 launch-era Android 9 software confirmation](https://www.indiatoday.in/technology/android-os/story/xiaomi-reveals-full-list-of-mi-and-redmi-phones-to-get-android-9-pie-update-check-if-your-phone-is-there-1477936-2019-03-14)
 - [Nura: Shenchao package contents index](https://pkgs.nura.eco/contents?arch=aarch64&branch=main&file=&name=device-xiaomi-lavender-kernel-shenchao&page=1&path=&repo=postmarketos)
 - [Unverified third-party SourceForge lavender recovery ZIP listing — do not flash](https://sourceforge.net/projects/lavender-postmarketos-builds/)
 - [postmarketOS lavender hardware enablement history, MR 4897](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/4897)
