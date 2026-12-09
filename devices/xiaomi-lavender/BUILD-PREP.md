@@ -26,7 +26,7 @@ After the Linux environment has internet access:
 
 1. Install current pmbootstrap using the official installation instructions: https://docs.nura.eco/pmbootstrap/main/installation.html
 2. Clone or update this Cheip OS fork and check out branch `port/redmi-note-7s-lavender`.
-3. Run `pmbootstrap init` and select the current postmarketOS/Nura channel, device `xiaomi-lavender`, and a plain console UI. If the kernel variant is requested, select `shenchao`.
+3. Run `pmbootstrap init` and select the Nura `main` channel, device `xiaomi-lavender`, and a plain console UI. If the kernel variant is requested, select `shenchao`. The `main` channel is chosen because the verified Shenchao device and SDM660 kernel packages are published there; it is a rolling development channel, not a stable release.
 4. Set the kernel variant explicitly and verify it:
 
    ```sh
