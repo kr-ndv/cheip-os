@@ -1,0 +1,66 @@
+name: Lavender kernel and device package build
+
+on:
+  push:
+    branches:
+      - port/redmi-note-7s-lavender
+    paths:
+      - "devices/xiaomi-lavender/**"
+      - ".github/workflows/lavender-kernel-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build SDM660 kernel + Shenchao device packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      PMBOOTSTRAP_JOBS: "2"
+      PMBOOTSTRAP_TIMEOUT: "3600"
+      OUT_DIR: ${{ runner.temp }}/lavender-build-output
+
+    steps:
+      - name: Check out Cheip OS port branch
+        uses: actions/checkout@v4
+
+      - name: Reclaim runner disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/local/share/powershell \
+            /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Install pmbootstrap host dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            git openssl python3 kpartx qemu-user-static binfmt-support \
+            curl wget xz-utils zstd
+
+      - name: Install current Nura pmbootstrap
+        run: |
+          git clone --depth 1 https://gitlab.nura.eco/postmarketOS/pmbootstrap.git "$HOME/pmbootstrap"
+          mkdir -p "$HOME/.local/bin"
+          ln -s "$HOME/pmbootstrap/pmbootstrap.py" "$HOME/.local/bin/pmbootstrap"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "PMBOOTSTRAP=$HOME/.local/bin/pmbootstrap" >> "$GITHUB_ENV"
+
+      - name: Initialize pmbootstrap with Nura edge
+        shell: bash
+        run: |
+          set +o pipefail
+          yes "" | pmbootstrap init --shallow-initial-clone
+
+      - name: Build the kernel and matching device packages
+        run: |
+          sh devices/xiaomi-lavender/build.sh
+
+      - name: Upload build packages (not a flashable image)
+        uses: actions/upload-artifact@v4
+        with:
+          name: lavender-sdm660-shenchao-packages
+          path: ${{ runner.temp }}/lavender-build-output/
+          if-no-files-found: error
+          retention-days: 7
