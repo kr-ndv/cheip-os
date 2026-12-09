@@ -115,7 +115,7 @@ The current public pmaports `main` recipe has now been inspected directly. The l
 
 The matching SDM660 kernel package is `7.2.15-r2`. Its published kernel config enables the MSM DRM driver with DPU and MDP5 support, MIPI DSI, the Novatek NT36672A panel module, the Novatek touchscreen module and the Qualcomm SPMI RRADC module. The Shenchao initramfs module list matches those device requirements. The kernel command-line config also specifies `msm.prefer_mdp5=false`; retain this upstream setting unless a tested reason to change it is found. This provides strong source/configuration evidence for the display and touch stack, but no on-device postmarketOS display or touch test has been completed.
 
-The deviceinfo also declares a `vbmeta` Fastboot partition setting. Do not infer that vbmeta should be written during this port; inspect the generated pmbootstrap action plan and the handset's actual verified-boot state before considering any write. See [BUILD-PLAN.md](BUILD-PLAN.md) for the exact recipe links and pre-build verification steps.
+The deviceinfo also declares `vbmeta` as the AVB partition for a custom vbmeta image with verity disabled, according to Nura's deviceinfo reference. This is a potentially consequential write, not a routine step. Do not run `pmbootstrap flasher flash_vbmeta` for initial bring-up. Inspect the phone's actual AVB state and the generated action plan first. The existence of `pmbootstrap flasher boot` likewise does not prove this handset supports temporary Fastboot boot. See [BUILD-PLAN.md](BUILD-PLAN.md) for the exact recipe links and pre-build verification steps.
 
 ## Boot-image strategy research — 2026-12-09
 
@@ -224,6 +224,7 @@ See [PHONE-READONLY-CHECKS.md](PHONE-READONLY-CHECKS.md) for the non-writing And
 - [SDM660 Shenchao device tree source](https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender-shenchao.dts)
 - [Current Nura lavender device APKBUILD](https://github.com/external-mirrors/pmaports/blob/main/device/testing/device-xiaomi-lavender/APKBUILD)
 - [Current Nura lavender deviceinfo](https://github.com/external-mirrors/pmaports/blob/main/device/testing/device-xiaomi-lavender/deviceinfo)
+- [Nura deviceinfo reference — vbmeta setting semantics](https://docs.nura.eco/pmaports/main/packaging/device-packages/deviceinfo-reference.html)
 - [Current Shenchao initramfs modules](https://github.com/external-mirrors/pmaports/blob/main/device/testing/device-xiaomi-lavender/modules-initfs.shenchao)
 - [Current SDM660 kernel APKBUILD](https://github.com/external-mirrors/pmaports/blob/main/device/testing/linux-postmarketos-qcom-sdm660/APKBUILD)
 - [Current SDM660 packaged kernel config](https://github.com/external-mirrors/pmaports/blob/main/device/testing/linux-postmarketos-qcom-sdm660/config-postmarketos-qcom-sdm660.aarch64)
