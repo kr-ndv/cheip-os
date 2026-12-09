@@ -28,6 +28,8 @@ mdss_dsi_nt36672a_shenchao_fhdplus_video
 
 This is strong device-side evidence that the handset is using the Shenchao NT36672A FHD+ video-mode panel configuration. The panel-specific postmarketOS package to investigate first is therefore `device-xiaomi-lavender-kernel-shenchao`; do not select BOE or Tianma without contrary hardware evidence.
 
+The upstream pmaports change that introduced the Shenchao variant states that it uses the same panel driver as the Tianma variant (its modules-initfs file is a symlink to the Tianma variant's file) and switches display support to the Qualcomm DPU driver rather than MDP5. This is relevant when reviewing kernel modules and device-tree configuration; it does not mean the BOE package is interchangeable.
+
 A follow-up read of `/sys/class/graphics/fb0/name` and `/sys/class/graphics/fb0/modes` from the unprivileged Android shell returned `Permission denied`. This does not invalidate the kernel-command-line identification. The Android shell also lacks the Windows `findstr` utility; use Android's `grep` if further filtering is needed.
 
 ## Existing postmarketOS support — verified 2026-12-09
