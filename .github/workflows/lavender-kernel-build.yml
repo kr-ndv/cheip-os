@@ -35,7 +35,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq \
-            git openssl python3 kpartx qemu-user-static binfmt-support \
+            git openssl python3 python3-pexpect kpartx qemu-user-static binfmt-support \
             curl wget xz-utils zstd
 
       - name: Install current Nura pmbootstrap
@@ -46,18 +46,15 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           echo "PMBOOTSTRAP=$HOME/.local/bin/pmbootstrap" >> "$GITHUB_ENV"
 
-      - name: Preselect lavender, Shenchao, and console-only UI
+      - name: Initialize pmbootstrap and select Shenchao variant
+        env:
+          PMBOOTSTRAP: ${{ runner.temp }}/pmbootstrap
         run: |
+          python3 devices/xiaomi-lavender/ci-init.py
           pmbootstrap config device xiaomi-lavender
           pmbootstrap config kernel shenchao
           pmbootstrap config ui none
           pmbootstrap config extra_packages none
-
-      - name: Initialize pmbootstrap on Nura edge
-        shell: bash
-        run: |
-          set +o pipefail
-          yes "" | pmbootstrap init --shallow-initial-clone
 
       - name: Build the kernel and matching device packages
         env:
