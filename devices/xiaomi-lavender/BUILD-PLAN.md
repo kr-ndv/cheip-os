@@ -115,7 +115,7 @@ Before any image installation, compare these references with the actual device's
 - The Shenchao variant selection is documented by pmbootstrap; it still needs to be confirmed in the actual local `pmbootstrap init` output and resolved deviceinfo before building.
 - Stock ROM `boot.img` header/version and its partition metadata have not been inspected.
 - The user has confirmed the bootloader is unlocked and the phone enters bootloader Fastboot mode (not FastbootD). Do not repeat basic codename/unlock/mode checks.
-- PC-to-Fastboot USB command communication and `fastboot boot` support remain unverified; mode entry alone does not prove either.
+- The user has already run the read-only Fastboot checks successfully, confirming host-to-bootloader communication, unlocked status and bootloader Fastboot mode (not FastbootD). `fastboot boot` support remains unverified.
 - Exact flash partition and a reliable recovery/restore procedure remain unverified.
 - No local build or device boot test has been performed.
 
@@ -167,4 +167,4 @@ A Windows ADB report was received from the target handset. The raw report is kep
 
 The user has confirmed directly that the bootloader is unlocked and the phone boots into the bootloader's Fastboot mode, not Android userspace FastbootD. This supersedes the earlier plan to establish unlock state through additional `getvar` checks. The Android ADB report's `green` / `locked` properties conflict with the direct confirmation and should be treated as unreliable or inherited Android-side values, not as a reason to re-check the already-confirmed state.
 
-Still not established: whether Windows `fastboot` can communicate with the handset over USB, whether this bootloader supports `fastboot boot`, and whether the generated postmarketOS boot image matches the device's boot-image header, DTB/DTBO and AVB requirements. No flash, erase, vbmeta write or temporary boot has been attempted or authorized.
+Still not established: whether this bootloader supports `fastboot boot`, and whether the generated postmarketOS boot image matches the device's boot-image header, DTB/DTBO and AVB requirements. Host-to-bootloader Fastboot communication has been confirmed by the user's successful read-only checks. No flash, erase, vbmeta write or temporary boot has been attempted or authorized.
