@@ -38,9 +38,9 @@ Nura's current postmarketOS package index publishes:
 
 - `device-xiaomi-lavender` version `7-r2`, AArch64; package description: Xiaomi Redmi Note 7.
 - Three separate panel packages, all version `7-r2`: `device-xiaomi-lavender-kernel-boe`, `device-xiaomi-lavender-kernel-shenchao`, and `device-xiaomi-lavender-kernel-tianma`.
-- `linux-postmarketos-qcom-sdm660` version `7.2.15-r2`, described as a close-to-mainline kernel for Qualcomm Snapdragon 660.
+- `linux-postmarketos-qcom-sdm660` version `7.0.14-r2`, described as a close-to-mainline kernel for Qualcomm Snapdragon 660.
 
-These are published packages, not proof that a prebuilt image exists for this handset or that every subsystem works on this specific unit. The package build records show the device package was built 2026-10-11 and the SDM660 kernel package 2026-11-18.
+These are published packages, not proof that a prebuilt image exists for this handset or that every subsystem works on this specific unit. The package build records show the device and panel packages were built 2026-10-11; the current Nura package page reports the SDM660 kernel package as `7.0.14-r2`.
 
 The 2024 postmarketOS hardware-enablement merge request documents a major improvement over the original 2020 port: GPU acceleration, panel variants, modem, Wi-Fi and Bluetooth support were added to the lavender/SDM660 work. It describes two device-tree panel variants (Tianma and BOE) in that change; the current package index additionally exposes a Shenchao-specific package. Treat panel package names as choices that must be matched to the actual panel, not interchangeable options.
 
@@ -48,10 +48,28 @@ The current upstream `lk2nd` supported-device list does not list Redmi Note 7 / 
 
 The user's Android report identifies an Android vendor kernel `4.19.325`; this is not the postmarketOS SDM660 kernel. The existence of the close-to-mainline kernel package is encouraging, but booting it on the actual phone remains untested.
 
+## Device package dependency research — 2026-12-09
+
+Nura's current `device-xiaomi-lavender` package page lists these runtime/build dependencies:
+
+- `firmware-xiaomi-lavender` (proprietary firmware package)
+- `firmware-qcom-adreno-a530` (GPU firmware package)
+- `mkbootimg` (external dependency)
+- `msm-firmware-loader`
+- `postmarketos-base`
+- `soc-qcom-sdm660`
+- `soc-qcom-sdm660-rproc`
+
+The SDM660 SoC package provides an Adreno quirk script. The upstream pmaports history records that the lavender firmware package is needed for Wi-Fi and GPU support; the SoC remoteproc stack is part of the Wi-Fi/modem/Bluetooth enablement. These are dependency leads, not a guarantee that those radios or GPU work on this handset.
+
+The firmware package is marked proprietary. Do not copy its firmware files into this repository or redistribute them. Consume the supported postmarketOS package through its normal build/package mechanism if licensing and repository policy permit.
+
+The Shenchao panel package depends on `linux-postmarketos-qcom-sdm660`. Its package metadata describes it as the Redmi Note 7 Shenchao-panel variant. The package contents index exposes deviceinfo and mkinitfs module/file lists, which must be checked against the exact kernel package before building.
+
 ## Boot and install status
 
-- The supplied Android report lists the bootloader properties as locked / verified boot green, but explicitly warns that these properties are untrusted. Actual unlock state is **not confirmed**.
-- The device's supported postmarketOS boot/install procedure has not yet been verified against the current package recipe and the handset's actual bootloader.
+- The supplied Android report lists bootloader properties that appear locked / verified boot green, but explicitly warns that these properties are untrusted. The user reports that the bootloader is unlocked because the handset is running a custom ROM and OrangeFox custom recovery. Treat unlocked status as user-confirmed but not independently verified through Fastboot yet.
+- The device's supported postmarketOS boot/install procedure has not yet been verified against the current package recipe and the handset's actual bootloader. Fastboot commands have not yet succeeded from the user's Windows 11 PC; USB/driver or mode diagnosis remains open.
 - No supported `fastboot boot` procedure has been demonstrated for this device in this project.
 - No lavender-specific prebuilt image was identified in the current Nura image listings during this research.
 - Do not flash or install anything based only on the package listing.
