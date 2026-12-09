@@ -43,9 +43,9 @@ def main() -> int:
 
     default_prompt = re.compile(
         r"(?:Work path|pmaports path|Channel|Vendor|Device codename|Kernel|"
-        r"Username|User interface|Extra packages|Provider(?: for [^:\\r\\n]*)?|"
-        r"Choose default locale for installation|Device hostname[^\\r\\n]*)"
-        r"(?:\\s+\\[[^\\]\\r\\n]*\\])?:\\s*$"
+        r"Username|User interface|Extra packages|Provider(?: for [^:\r\n]*)?|"
+        r"Choose default locale for installation|Device hostname[^\r\n]*)"
+        r"(?:\s+\[[^\]\r\n]*\])?:\s*$"
     )
     confirm_prompt = re.compile(r"\[(?:Y/n|y/N|y/n|N/y)\]\s*:?\s*$")
 
