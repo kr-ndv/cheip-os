@@ -59,6 +59,9 @@ pmbootstrap command documentation: https://docs.nura.eco/pmbootstrap/main/usage.
 pmbootstrap multi-kernel selection source: https://gitlab.com/postmarketOS/pmbootstrap/-/blob/bd4a7d5d3f2c6fcdc7d42abeee1fd69d505db835/pmb/config/init.py
 Kernel source branch: https://github.com/sdm660-mainline/linux/tree/qcom-sdm660-7.2.15
 Shenchao DTS: https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender-shenchao.dts
+SDM660 defconfig: https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/arch/arm64/configs/sdm660_defconfig
+NT36672A panel Makefile: https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/drivers/gpu/drm/panel/Makefile
+Novatek touchscreen driver: https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/drivers/input/touchscreen/novatek-nvt-ts.c
 SourceForge project listing: https://sourceforge.net/projects/lavender-postmarketos-builds/
 
 ## Prohibited until separately reviewed and approved
