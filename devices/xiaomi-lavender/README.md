@@ -18,6 +18,18 @@
 
 The model and codename properties are consistent across the supplied read-only Android report and subsequent `getprop` output. The exact retail Note 7 vs Note 7S distinction is not independently proven; custom ROM properties can be normalized. This distinction does not change the current Linux target because both are being investigated as `lavender`. Do not use these software properties as proof of the physical display panel.
 
+## Handset display panel identification — 2026-12-09
+
+The running Android kernel command line collected from this handset contains:
+
+```
+mdss_dsi_nt36672a_shenchao_fhdplus_video
+```
+
+This is strong device-side evidence that the handset is using the Shenchao NT36672A FHD+ video-mode panel configuration. The panel-specific postmarketOS package to investigate first is therefore `device-xiaomi-lavender-kernel-shenchao`; do not select BOE or Tianma without contrary hardware evidence.
+
+A follow-up read of `/sys/class/graphics/fb0/name` and `/sys/class/graphics/fb0/modes` from the unprivileged Android shell returned `Permission denied`. This does not invalidate the kernel-command-line identification. The Android shell also lacks the Windows `findstr` utility; use Android's `grep` if further filtering is needed.
+
 ## Existing postmarketOS support — verified 2026-12-09
 
 Nura's current postmarketOS package index publishes:
