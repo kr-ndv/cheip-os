@@ -40,7 +40,7 @@ Nura's current postmarketOS package index publishes:
 - Three separate panel packages, all version `7-r2`: `device-xiaomi-lavender-kernel-boe`, `device-xiaomi-lavender-kernel-shenchao`, and `device-xiaomi-lavender-kernel-tianma`.
 - `linux-postmarketos-qcom-sdm660` version `7.2.15-r2`, described as a close-to-mainline kernel for Qualcomm Snapdragon 660 (Nura main package record, built 2026-11-18).
 
-These are published packages, not proof that a prebuilt image exists for this handset or that every subsystem works on this specific unit. The package build records show the device and panel packages were built 2026-10-11; the current Nura package page reports the SDM660 kernel package as `7.0.14-r2`.
+These are published packages, not proof that a prebuilt image exists for this handset or that every subsystem works on this specific unit. The package build records show the device and panel packages were built 2026-10-11; the current Nura main page reports the SDM660 kernel package as `7.2.15-r2` (built 2026-11-18).
 
 The 2024 postmarketOS hardware-enablement merge request documents a major improvement over the original 2020 port: GPU acceleration, panel variants, modem, Wi-Fi and Bluetooth support were added to the lavender/SDM660 work. It describes two device-tree panel variants (Tianma and BOE) in that change; the current package index additionally exposes a Shenchao-specific package. Treat panel package names as choices that must be matched to the actual panel, not interchangeable options.
 
@@ -130,6 +130,12 @@ No subsystem is marked as working until tested on this exact phone.
 | Cameras | Not tested |
 | Suspend / resume | Not tested |
 
+## Initial Cheip OS integration groundwork — 2026-12-09
+
+A draft `device.json` has now been added with `status: port`, `arch: aarch64`, `pmos_device: xiaomi-lavender`, no claimed working subsystems, and an `emmc` install target. The `missing` entries deliberately mean **not yet verified** in this initial metadata; they are not claims that the hardware is broken. No `install.json`, kernel package, device tree patch, boot script or installer match rules have been added because the actual install and boot method has not been proven.
+
+Xiaomi's official Redmi Note 7 India specifications list eMMC 5.1 storage, Snapdragon 660 and Adreno 512. This supports the generic `emmc` storage classification only; it does not identify the target phone's partition map or an installation sequence.
+
 ## Cheip OS integration constraints
 
 Cheip OS's `docs/PORTING.md` requires plain postmarketOS to boot first, followed by hardware bring-up in the documented order. Only after that should Cheip OS packages be added.
@@ -147,10 +153,10 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 
 ## Next steps
 
-1. Reconcile the public source mirror with the current live GitLab pmaports revision, especially the Shenchao deviceinfo and the 7.2.15 kernel APKBUILD.
-2. Inspect this handset's stock boot image header and confirm the exact partition/bootloader behavior before preparing a test image.
-3. Diagnose the Windows Fastboot connection only if needed for read-only product/unlock queries; the user reports an unlocked bootloader, so do not start an unlock procedure.
-4. Complete personal-data and stock-firmware backup planning and confirm a recovery path.
+1. When the current pmaports source is reachable, confirm that the live Shenchao deviceinfo and 7.2.15 kernel recipe still match the public source snapshot inspected here.
+2. Obtain and inspect this handset's stock boot image header; confirm its partition map and whether its bootloader supports temporary boot. The published deviceinfo only confirms the reference port's fastboot image workflow.
+3. Diagnose the Windows Fastboot connection for read-only product/unlock queries; the user reports an unlocked bootloader, so do not start an unlock procedure.
+4. Complete personal-data and stock-firmware backup planning and confirm a tested recovery route.
 5. When the PC has internet access and a suitable Linux build environment, prepare the build workspace and build a plain console image using the existing `lavender` device and SDM660 kernel support.
 6. Boot plain postmarketOS first; only then bring up and test hardware in the order specified in `docs/PORTING.md`.
 7. Integrate Cheip OS only after the postmarketOS base is stable and the Cheip OS kernel/image pipeline gaps are addressed.
@@ -163,6 +169,7 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 - [Nura: Tianma panel package 7-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender-kernel-tianma)
 - [Nura: SDM660 close-to-mainline kernel 7.2.15-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/linux-postmarketos-qcom-sdm660)
 - [Nura: current SDM660 kernel package contents](https://pkgs.nura.eco/contents?arch=aarch64&branch=main&file=&name=linux-postmarketos-qcom-sdm660&page=1&path=&repo=postmarketos)
+- [Xiaomi India: Redmi Note 7 specifications (eMMC 5.1)](https://www.mi.com/in/redmi-note-7/specs/)
 - [Public pmaports source mirror](https://github.com/pmOS-comet/pmaports/tree/master/device/testing/device-xiaomi-lavender)
 - [Nura: Shenchao package contents index](https://pkgs.nura.eco/contents?arch=aarch64&branch=main&file=&name=device-xiaomi-lavender-kernel-shenchao&page=1&path=&repo=postmarketos)
 - [postmarketOS lavender hardware enablement history, MR 4897](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/4897)
