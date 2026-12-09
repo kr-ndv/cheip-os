@@ -180,6 +180,8 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 
 See [BUILD-PLAN.md](BUILD-PLAN.md) for the staged host-side build procedure and the unresolved boot/recovery checks.
 
+See [PHONE-READONLY-CHECKS.md](PHONE-READONLY-CHECKS.md) for the non-writing Android/OrangeFox inspection commands used to collect the real partition names and boot properties.
+
 1. When the current pmaports source is reachable, confirm that the live Shenchao deviceinfo and 7.2.15 kernel recipe still match the public source snapshot inspected here.
 2. Obtain and inspect this handset's stock boot image header; confirm its partition map and whether its bootloader supports temporary boot. The published deviceinfo only confirms the reference port's fastboot image workflow.
 3. Diagnose the Windows Fastboot connection for read-only product/unlock queries; the user reports an unlocked bootloader, so do not start an unlock procedure.
