@@ -82,6 +82,8 @@ The current Nura kernel package is newer than the mirrored APKBUILD snapshot: Nu
 
 The older mirrored kernel recipe (6.17.4) uses the SDM660 mainline kernel source tree, builds `Image.gz`, installs it as `/boot/vmlinuz`, also installs `vmlinuz.efi`, and installs DTBs and kernel modules. Because Nura has since published 7.2.15-r2, treat the older recipe only as an explanation of the packaging pattern, not as the version to build.
 
+The mirror provenance is now explicit: `pmOS-comet/pmaports` has one `master` branch whose latest commit is `ef3e996` dated 2026-03-11; it is a workspace snapshot, not the live Nura pmaports tree. The live Nura package page exposes a `-dirty` source commit label and points to `gitlab.postmarketos.org`, whose source browser was not accessible during this research. Therefore the current 7.2.15 APKBUILD and exact current `mkbootimg` build arguments remain unavailable for direct inspection. Use the current pmbootstrap-generated configuration and package, then validate the resulting image locally rather than copying the old mirror recipe.
+
 **Boot-image facts still not established:** the current exact mkbootimg arguments/header version, OS version/patch-level fields, stock boot image header format, exact partition name for any kernel write, whether `fastboot boot` is supported, and the actual bootloader's ability to accept the resulting image. These require the live build recipe and/or inspection of this handset's stock boot image and Fastboot behavior. The deviceinfo's `fastboot` flash method is not evidence that temporary boot is supported.
 
 ## Boot-image strategy research — 2026-12-09
@@ -174,7 +176,9 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 - [Nura: SDM660 close-to-mainline kernel 7.2.15-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/linux-postmarketos-qcom-sdm660)
 - [Nura: current SDM660 kernel package contents](https://pkgs.nura.eco/contents?arch=aarch64&branch=main&file=&name=linux-postmarketos-qcom-sdm660&page=1&path=&repo=postmarketos)
 - [Xiaomi India: Redmi Note 7 specifications (eMMC 5.1)](https://www.mi.com/in/redmi-note-7/specs/)
-- [Public pmaports source mirror](https://github.com/pmOS-comet/pmaports/tree/master/device/testing/device-xiaomi-lavender)
+- [Public pmaports snapshot mirror (latest commit 2026-03-11; not the current Nura source tree)](https://github.com/pmOS-comet/pmaports/tree/master/device/testing/device-xiaomi-lavender)
+- [pmbootstrap usage and image export documentation](https://docs.nura.eco/pmbootstrap/main/usage.html)
+- [Android Open Source Project: boot image header versions](https://source.android.com/docs/core/architecture/bootloader/boot-image-header)
 - [Nura: Shenchao package contents index](https://pkgs.nura.eco/contents?arch=aarch64&branch=main&file=&name=device-xiaomi-lavender-kernel-shenchao&page=1&path=&repo=postmarketos)
 - [Unverified third-party SourceForge lavender recovery ZIP listing — do not flash](https://sourceforge.net/projects/lavender-postmarketos-builds/)
 - [postmarketOS lavender hardware enablement history, MR 4897](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/4897)
