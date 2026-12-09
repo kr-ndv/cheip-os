@@ -20,7 +20,6 @@ jobs:
     env:
       PMBOOTSTRAP_JOBS: "2"
       PMBOOTSTRAP_TIMEOUT: "3600"
-      OUT_DIR: ${{ runner.temp }}/lavender-build-output
 
     steps:
       - name: Check out Cheip OS port branch
@@ -41,23 +40,25 @@ jobs:
 
       - name: Install current Nura pmbootstrap
         run: |
-          git clone --depth 1 https://gitlab.nura.eco/postmarketOS/pmbootstrap.git "$HOME/pmbootstrap"
+          git clone --depth 1 https://gitlab.nura.eco/nura/pmbootstrap.git "$HOME/pmbootstrap"
           mkdir -p "$HOME/.local/bin"
           ln -s "$HOME/pmbootstrap/pmbootstrap.py" "$HOME/.local/bin/pmbootstrap"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           echo "PMBOOTSTRAP=$HOME/.local/bin/pmbootstrap" >> "$GITHUB_ENV"
 
-      - name: Initialize pmbootstrap with Nura edge
+      - name: Initialize pmbootstrap on Nura edge
         shell: bash
         run: |
           set +o pipefail
           yes "" | pmbootstrap init --shallow-initial-clone
 
       - name: Build the kernel and matching device packages
+        env:
+          OUT_DIR: ${{ runner.temp }}/lavender-build-output
         run: |
           sh devices/xiaomi-lavender/build.sh
 
-      - name: Upload build packages (not a flashable image)
+      - name: Upload package artifacts (not a flashable image)
         uses: actions/upload-artifact@v4
         with:
           name: lavender-sdm660-shenchao-packages
