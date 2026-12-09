@@ -21,9 +21,11 @@ The Redmi Note 7S is being targeted through the existing `lavender` device suppo
 - postmarketOS publishes a `device-xiaomi-lavender` package.
 - Separate device packages exist for BOE, Shenchao and Tianma display variants.
 - A postmarketOS kernel package named `linux-postmarketos-qcom-sdm660` is published.
+- Recent upstream DRM panel-driver work (October 2026) adds explicit Novatek NT36672A panel support for the Shenchao and Tianma panels used in `lavender`; the exact Shenchao panel model string is still unknown.
+
 - The upstream Linux kernel source tree contains `sdm660-xiaomi-lavender.dts`.
 
-These are evidence that a Linux porting base exists; they do **not** prove that every hardware function works on this particular Redmi Note 7S, nor that Cheip OS has booted on it.
+These are evidence that a Linux porting base exists; they do **not** prove that every hardware function works on this particular Redmi Note 7S, nor that Cheip OS has booted on it. The panel driver work and package variants must be matched to the handset's actual panel; do not select one by guesswork.
 
 ## Bring-up status
 
@@ -67,6 +69,7 @@ No subsystem is marked as working until it is tested on this handset.
 - [postmarketOS device package: device-xiaomi-lavender](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender)
 - [postmarketOS SDM660 kernel package](https://pkgs.nura.eco/package/main/postmarketos/aarch64/linux-postmarketos-qcom-sdm660)
 - [Upstream Linux device tree: sdm660-xiaomi-lavender.dts](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/refs/heads/master/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender.dts)
+- [Upstream DRM panel-driver work for Shenchao and Tianma NT36672A panels (October 2026)](https://repo.or.cz/drm/drm-tip.git/commit/8258a37702b9b9cf27f5c0ea07625e3e6bd74f5a)
 - [postmarketOS lavender hardware enablement history](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/4897)
 - [LineageOS device information for lavender](https://lineageos.github.io/lineage_wiki/devices/lavender/)
 
