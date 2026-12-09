@@ -9,6 +9,10 @@ on:
       - ".github/workflows/lavender-kernel-build.yml"
   workflow_dispatch:
 
+concurrency:
+  group: lavender-build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
