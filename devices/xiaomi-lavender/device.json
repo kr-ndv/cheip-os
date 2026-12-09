@@ -22,6 +22,6 @@
     "camera",
     "suspend"
   ],
-  "install": "emmc",
-  "notes": "Initial port metadata only. No hardware subsystem has been tested under postmarketOS or Cheip OS on this handset. The missing list means not yet verified, not confirmed broken. The eMMC install field describes the phone's internal storage type; it does not authorize or document a flash procedure. The current postmarketOS kernel package and Shenchao DTB are published, but a local build, boot image validation, install method and recovery procedure are still pending."
+  "install": null,
+  "notes": "Initial port metadata only. No hardware subsystem has been tested under postmarketOS or Cheip OS on this handset. The missing list means not yet verified, not confirmed broken. Installation method is intentionally unset until the boot/image and recovery procedure are verified. The current postmarketOS kernel package and Shenchao DTB are published, but a local build, boot image validation, install method and recovery procedure are still pending."
 }
