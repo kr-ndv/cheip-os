@@ -66,6 +66,23 @@ The firmware package is marked proprietary. Do not copy its firmware files into 
 
 The Shenchao panel package depends on `linux-postmarketos-qcom-sdm660`. Its package metadata describes it as the Redmi Note 7 Shenchao-panel variant. The package contents index exposes deviceinfo and mkinitfs module/file lists, which must be checked against the exact kernel package before building.
 
+## Boot-image strategy research — 2026-12-09
+
+The published postmarketOS device-package metadata shows that the lavender device package depends on `mkbootimg` and the SDM660 kernel package. A pmaports recipe history also shows the deviceinfo selecting a Qualcomm SDM660 lavender DTB, enabling DTB append, and enabling kernel flashing on update. This establishes that the maintained port is designed around the Android boot-image/deviceinfo workflow; it does not by itself prove that a generated image can be safely booted on this handset.
+
+The current Shenchao panel package is a separate device subpackage that depends on `linux-postmarketos-qcom-sdm660`. Its published package contents include a Shenchao-specific deviceinfo fragment and initramfs module/file lists. The pmaports history says Shenchao shares the Tianma panel driver/module list and that the variant uses the Qualcomm DPU display driver.
+
+**Working hypothesis:** first investigate a standard Android boot-image path using the maintained SDM660 kernel and Shenchao device package. Do not design or build a custom lk2nd port unless the actual boot-image path proves unavailable. This is a hypothesis, not a verified boot procedure.
+
+Before any device write or test boot, verify from the exact current pmaports recipe:
+- boot image header/version and mkbootimg arguments;
+- kernel image format and appended DTB selection;
+- base, offsets, page size, cmdline and any vendor_boot/init_boot requirements;
+- whether the target boot partition accepts a temporary boot or requires a partition write;
+- exact partition names and recovery/restore procedure for this handset.
+
+The user's Fastboot commands currently fail on Windows, so no bootloader variables or boot-image capability have been confirmed through Fastboot. The user reports the bootloader is unlocked and OrangeFox is installed; no assumption about temporary boot support should be made from that alone.
+
 ## Boot and install status
 
 - The supplied Android report lists bootloader properties that appear locked / verified boot green, but explicitly warns that these properties are untrusted. The user reports that the bootloader is unlocked because the handset is running a custom ROM and OrangeFox custom recovery. Treat unlocked status as user-confirmed but not independently verified through Fastboot yet.
