@@ -78,7 +78,7 @@ A publicly mirrored pmaports device recipe exposes the lavender deviceinfo value
 
 The `devicepkg-dev` helper source shows how the kernel subpackage selects the suffixed deviceinfo values, installs the chosen initramfs module list and replaces the generic deviceinfo symlink. The Shenchao module list includes the Novatek touchscreen and NT36672A panel modules plus Qualcomm/PMI power-related modules. This tells us what the reference port intends to load early; it is not proof that every corresponding device works.
 
-The current Nura kernel package is newer than the mirrored APKBUILD snapshot: Nura lists `7.2.15-r2`, build date 2026-11-18. Its published contents include `/boot/vmlinuz`, `/boot/vmlinuz.efi`, and all three lavender DTBs: `sdm660-xiaomi-lavender-boe.dtb`, `sdm660-xiaomi-lavender-shenchao.dtb`, and `sdm660-xiaomi-lavender-tianma.dtb`. This is strong evidence the current binary kernel package contains a matching Shenchao DTB and kernel outputs. It does not reveal the exact current APKBUILD source or prove that the generated boot image matches this phone's bootloader expectations.
+The current Nura kernel package is `7.2.15-r2`, built 2026-11-18. Its published contents include `/boot/vmlinuz`, `/boot/vmlinuz.efi`, and all three lavender DTBs: `sdm660-xiaomi-lavender-boe.dtb`, `sdm660-xiaomi-lavender-shenchao.dtb`, and `sdm660-xiaomi-lavender-tianma.dtb`. The public `sdm660-mainline/linux` branch `qcom-sdm660-7.2.15` reports kernel version 7.2.15 in its Makefile and includes the Shenchao DTS. That DTS declares the Novatek NT36672A touchscreen and `shenchao,fhdplus-video` panel with 1080 × 2340 coordinates. The current binary kernel package therefore aligns with the device-side Shenchao evidence. This still does not prove that a generated boot image matches the handset's bootloader expectations.
 
 The older mirrored kernel recipe (6.17.4) uses the SDM660 mainline kernel source tree, builds `Image.gz`, installs it as `/boot/vmlinuz`, also installs `vmlinuz.efi`, and installs DTBs and kernel modules. Because Nura has since published 7.2.15-r2, treat the older recipe only as an explanation of the packaging pattern, not as the version to build.
 
@@ -183,6 +183,8 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 - [Unverified third-party SourceForge lavender recovery ZIP listing — do not flash](https://sourceforge.net/projects/lavender-postmarketos-builds/)
 - [postmarketOS lavender hardware enablement history, MR 4897](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/4897)
 - [Original postmarketOS lavender port history, MR 1095](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/1095)
+- [SDM660 kernel source branch 7.2.15](https://github.com/sdm660-mainline/linux/tree/qcom-sdm660-7.2.15)
+- [SDM660 Shenchao device tree source](https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender-shenchao.dts)
 - [Upstream Linux device tree: sdm660-xiaomi-lavender.dts](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/refs/heads/master/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender.dts)
 - [Upstream DRM panel-driver work for Shenchao and Tianma NT36672A panels](https://repo.or.cz/drm/drm-tip.git/commit/8258a37702b9b9cf27f5c0ea07625e3e6bd74f5a)
 - [Current lk2nd supported-device list](https://github.com/msm8916-mainline/lk2nd/blob/main/Documentation/devices.md)
