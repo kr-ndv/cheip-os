@@ -105,6 +105,10 @@ The supplied Android report previously exposed a vendor fingerprint resembling `
 
 There is a regional firmware mismatch to resolve before selecting a stock recovery package: the handset is described by the user as a Redmi Note 7S sold in India, while the report's vendor fingerprint ends in `MIXM` (Global). Firmware listings show a separate India `QFGINXM` build for Redmi Note 7 / 7S. Do not restore a Global ROM solely because the old vendor property appears in the report. Confirm the phone's full current build string and original region first. No regional stock image has been downloaded or selected.
 
+## Boot and partition reference cross-check — 2026-12-09
+
+The TeamWin TWRP device tree for lavender (Android 9 branch) lists boot, recovery, dtbo, vbmeta, persist, modemst1, modemst2, fsc and fsg in its recovery fstab. Its BoardConfig records 64 MiB boot and recovery sizes, page size 4096, base 0x00000000, tags offset 0x00000100 and ramdisk offset 0x01000000. The LineageOS lineage-20 device tree separately declares BOARD_KERNEL_SEPARATED_DTBO, an 8 MiB DTBO partition and AVB enabled. These are community Android build references, not a live dump from this handset; the actual partition table and verified-boot behaviour must be checked read-only before any image write. In particular, do not treat the old partition sizes or offsets as confirmed current device values.
+
 ## Boot-image strategy research — 2026-12-09
 
 The published postmarketOS device-package metadata shows that the lavender device package depends on `mkbootimg` and the SDM660 kernel package. A pmaports recipe history also shows the deviceinfo selecting a Qualcomm SDM660 lavender DTB, enabling DTB append, and enabling kernel flashing on update. This establishes that the maintained port is designed around the Android boot-image/deviceinfo workflow; it does not by itself prove that a generated image can be safely booted on this handset.
@@ -196,6 +200,9 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 - [AOSP boot image header versions](https://source.android.com/docs/core/architecture/bootloader/boot-image-header)
 - [Redmi Note 7 / 7S regional firmware reference (region builds)](https://xmfirmwareupdater.com/miui/lavender/)
 - [Android Open Source Project: boot image header versions](https://source.android.com/docs/core/architecture/bootloader/boot-image-header)
+- [TeamWin lavender recovery fstab](https://github.com/TeamWin/android_device_xiaomi_lavender/blob/android-9.0/recovery.fstab)
+- [TeamWin lavender recovery BoardConfig](https://github.com/TeamWin/android_device_xiaomi_lavender/blob/android-9.0/BoardConfig.mk)
+- [LineageOS lavender BoardConfig (AVB and separate DTBO reference)](https://github.com/LineageOS/android_device_xiaomi_lavender/blob/lineage-20/BoardConfig.mk)
 - [Redmi Note 7 launch-era Android 9 software confirmation](https://www.indiatoday.in/technology/android-os/story/xiaomi-reveals-full-list-of-mi-and-redmi-phones-to-get-android-9-pie-update-check-if-your-phone-is-there-1477936-2019-03-14)
 - [Nura: Shenchao package contents index](https://pkgs.nura.eco/contents?arch=aarch64&branch=main&file=&name=device-xiaomi-lavender-kernel-shenchao&page=1&path=&repo=postmarketos)
 - [Unverified third-party SourceForge lavender recovery ZIP listing — do not flash](https://sourceforge.net/projects/lavender-postmarketos-builds/)
