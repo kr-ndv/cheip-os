@@ -37,7 +37,13 @@ The host is currently Windows 11, with about 20 GB free and temporarily no inter
 
 ## Important kernel-version note
 
-Nura's current published SDM660 package is \`7.2.15-r2\`. The upstream Linux 7.2 stable series has since reached its final 7.2.15 release, while the 7.3 series has continued receiving updates. For the first device bring-up, do not arbitrarily replace the known SDM660 package with generic 7.3 sources: first verify that the SDM660-specific kernel tree, panel drivers, DTBs and pmaports recipe have a compatible maintained update. A newer generic kernel version is not automatically a drop-in replacement for this device port.
+Nura's current published SDM660 package is \`7.2.15-r2\`. Newer upstream Linux 7.3 stable releases exist, while the currently published SDM660-specific package remains at 7.2.15-r2. For the first device bring-up, do not arbitrarily replace the known SDM660 package with generic 7.3 sources: first verify that the SDM660-specific kernel tree, panel drivers, DTBs and pmaports recipe have a compatible maintained update. A newer generic kernel version is not automatically a drop-in replacement for this device port.
+
+## Unofficial prebuilt archive found — do not flash
+
+A third-party SourceForge project named `lavender postmarketos builds` lists Plasma Mobile and Plasma Desktop recovery ZIPs for lavender, posted 2026-11-07. The project page shows no source commits, provides only vague recovery-flashing instructions, and lists a password for the archives. The Plasma Mobile download page publishes a SHA-256 digest and says it was malware-scanned, but neither item proves who built it, what source revision it contains, whether it selects the Shenchao DTB, or whether its installer is safe for this phone.
+
+**Decision:** do not use these ZIPs as the first boot image or flash them through OrangeFox. Treat them as untrusted until the source tree, build recipe, archive contents, installer script and hardware variant can be independently audited. The project is a lead for further research only, not a replacement for our reproducible build.
 
 ## Explicit blockers
 
@@ -48,6 +54,6 @@ Nura's current published SDM660 package is \`7.2.15-r2\`. The upstream Linux 7.2
 - \`fastboot boot\` support, exact flash partition and a reliable recovery/restore procedure remain unverified.
 - No local build or device boot test has been performed.
 
-## Prohibited until separately reviewed and approved
+SourceForge project listing: https://sourceforge.net/projects/lavender-postmarketos-builds/\n\n## Prohibited until separately reviewed and approved
 
 Do not run \`fastboot flash\`, \`fastboot erase\`, \`dd\` writes, bootloader unlock commands, format commands, or recovery restore commands as part of this build preparation. Do not put proprietary firmware, stock images, partition dumps, private keys or raw logs containing identifiers into this repository.
