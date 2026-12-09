@@ -26,7 +26,7 @@ The host is currently Windows 11, with about 20 GB free and temporarily no inter
 
 1. Prepare a supported Linux host (native Linux or VirtualBox VM). Confirm available RAM and disk before installing tools.
 2. Obtain the current official pmbootstrap checkout and let pmbootstrap create/update its pmaports checkout. Use the current `main` source state at build time rather than relying on a stale mirror.
-3. Initialize pmbootstrap on the Nura `main` channel for the `xiaomi-lavender` postmarketOS device and a minimal console UI. Avoid a graphical UI for first bring-up. The `main` channel is chosen because the verified Shenchao and SDM660 packages are published there; it is a rolling development channel, not a stable release.
+3. Run `pmbootstrap init` and select Nura's `edge` release channel, the `xiaomi-lavender` device and a minimal console UI. Nura's `edge` channel maps to the pmaports Git branch `main`, where the verified Shenchao and SDM660 packages are published. `edge` is rolling and may contain breaking updates; do not confuse the release-channel name `edge` with the Git branch name `main`. Avoid a graphical UI for first bring-up.
 4. Select the `shenchao` kernel variant if prompted, then set it explicitly and confirm the state:
 
    ```sh
@@ -68,7 +68,7 @@ The analyzer also supports recovery images. Record the reported header version, 
 There is also a regional firmware mismatch to resolve before choosing a stock restore package. The phone was sold as a Redmi Note 7S in India, where firmware listings show a separate India `QFGINXM` build; the reported `QFGMIXM` string is Global. Do not download or restore a Global ROM solely because that vendor property appears in the report. Verify the handset's current full build string and original sales region first. Neither fingerprint string nor region has been independently verified from the bootloader or original packaging.
 
 
-The handset family launched with Android 9 (Pie); the supplied report shows a later MIUI 12.5 Android 10 vendor base. AOSP specifies boot header v1 for devices launched with Android 9 and v2 for devices launched with Android 10. Treat v1 as the first comparison hypothesis for this device family, not as a confirmed value: the actual stock/recovery boot image must be inspected before selecting the generated header version.
+The handset family launched with Android 9 (Pie), while the supplied report shows a later MIUI 12.5 Android 10 vendor base. AOSP documents different boot-header requirements for Android 9 and Android 10, but the report is from a custom ROM and does not establish which exact boot image the device is currently using. Do not choose header v1 or v2 based on the launch version or vendor fingerprint alone; inspect the actual stock and current boot/recovery images with `pmbootstrap bootimg_analyze` before selecting the generated header version.
 
 ## Partition and boot-chain reference cross-check
 
@@ -82,7 +82,7 @@ Before any image installation, compare these references with the actual device's
 
 ## Explicit blockers
 
-- Current pmaports recipe on the live upstream host has not yet been compared with the older public source mirror used during research. The SDM660 kernel source branch and Shenchao DTS have been checked separately.
+- Current pmaports recipe on the live upstream host has not yet been compared with the older public source mirror used during research. The Nura `edge` channel maps to the `main` pmaports branch; the SDM660 kernel source branch and Shenchao DTS have been checked separately.
 - The Shenchao variant selection is documented by pmbootstrap; it still needs to be confirmed in the actual local `pmbootstrap init` output and resolved deviceinfo before building.
 - Stock ROM `boot.img` header/version and its partition metadata have not been inspected.
 - Fastboot USB communication from the Windows PC remains unresolved.
