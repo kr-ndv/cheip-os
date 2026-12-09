@@ -133,7 +133,7 @@ Before any device write or test boot, verify from the exact current pmaports rec
 - exact partition names and recovery/restore procedure for this handset;
 - whether the generated vbmeta action is required at all. The generic deviceinfo names a vbmeta partition, but no vbmeta write is approved.
 
-The user's Fastboot commands currently fail on Windows, so no bootloader variables or boot-image capability have been confirmed through Fastboot. The user reports the bootloader is unlocked and OrangeFox is installed; no assumption about temporary boot support should be made from that alone.
+The user has now directly confirmed that the bootloader is unlocked and the handset enters bootloader Fastboot mode (not Android userspace FastbootD). Treat these as user-confirmed facts. The earlier ADB report's contradictory green/locked properties are therefore stale clues from Android, not grounds to question the user's direct Fastboot verification. This confirmation does not establish `fastboot boot` support or boot-image compatibility.
 
 ## Live handset report — 2026-12-09
 
