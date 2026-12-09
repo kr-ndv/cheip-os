@@ -1,0 +1,53 @@
+# Lavender port — build preparation plan
+
+**Purpose:** prepare a reproducible plain-postmarketOS build for the Redmi Note 7 / Note 7S (\`lavender\`), before adding Cheip OS. This document is a host-side build plan only. It does not authorize flashing, partition writes, bootloader changes or firmware extraction.
+
+## Current known target
+
+- postmarketOS device package: \`device-xiaomi-lavender\`, package version \`7-r2\`.
+- Panel package to select first: \`device-xiaomi-lavender-kernel-shenchao\`, version \`7-r2\`.
+- Kernel package currently published by Nura: \`linux-postmarketos-qcom-sdm660\`, version \`7.2.15-r2\`; its module directory is \`/usr/lib/modules/7.2.15-sdm660\`.
+- The published kernel package contains \`/boot/vmlinuz\`, \`/boot/vmlinuz.efi\` and the matching DTB \`/boot/dtbs/qcom/sdm660-xiaomi-lavender-shenchao.dtb\`, alongside BOE and Tianma DTBs.
+- The phone's running Android kernel command line contains \`mdss_dsi_nt36672a_shenchao_fhdplus_video\`, so Shenchao is the evidence-based first panel target.
+- The device package depends on the lavender firmware package, Adreno firmware, \`mkbootimg\`, \`msm-firmware-loader\` and SDM660 SoC / remoteproc packages. The lavender firmware package is proprietary; consume it through the supported package system and do not commit or redistribute blobs.
+
+Package publication proves that the build inputs and matching DTB exist in the postmarketOS package ecosystem. It does **not** prove that a locally generated image has been built, that the phone boots it, or that all hardware functions.
+
+## Host computer constraints
+
+The host is currently Windows 11, with about 20 GB free and temporarily no internet access.
+
+- pmbootstrap requires a Linux environment. Its current project documentation says WSL is unsupported and recommends VirtualBox instead. Use a native Linux host or a Linux virtual machine; do not plan this build around WSL/WSL2.
+- pmbootstrap documentation recommends at least 2 GB RAM for compiling. Actual suitable VM memory depends on the PC's physical RAM; check this before configuring a VM.
+- There is no reliable official minimum-disk figure in the sources reviewed. Twenty GB free is tight for a Linux VM, pmbootstrap work/cache, source extraction, kernel build output and a root filesystem image. Do not allocate the entire remaining disk blindly. Prefer additional free space or an external SSD; a practical planning target is 40–60 GB of workspace capacity, not a guaranteed minimum.
+- Do not download or install the Linux VM while the PC is offline. No host-side build has been run yet.
+
+## Build sequence once the PC has internet and sufficient storage
+
+1. Prepare a supported Linux host (native Linux or VirtualBox VM). Confirm available RAM and disk before installing tools.
+2. Obtain the current official pmbootstrap checkout and let pmbootstrap create/update its pmaports checkout. Use the current \`main\` source state at build time rather than relying on a stale mirror.
+3. Initialize pmbootstrap for the \`xiaomi-lavender\` postmarketOS device and a minimal console UI. Avoid a graphical UI for first bring-up.
+4. Before building, inspect the current pmaports \`device-xiaomi-lavender\` recipe and confirm exactly how pmbootstrap selects the Shenchao kernel subpackage and its suffixed deviceinfo. Do not assume that simply installing the base device package selects Shenchao.
+5. Build the SDM660 kernel and device package set through pmbootstrap. Confirm the resulting kernel release string, module tree, selected DTB and initramfs module list all agree. The Shenchao initramfs module list seen in the public source snapshot is \`msm\`, \`novatek-nvt-ts\`, \`panel-novatek-nt36672a\`, \`pmi8998_fg\`, \`qcom_smbx\`, and \`qcom-spmi-rradc\`; re-check it against the current upstream recipe at build time.
+6. Build a plain console postmarketOS root filesystem / boot image only after the correct Shenchao variant is confirmed. Keep full-disk encryption disabled for the first laboratory image unless there is a clear reason to enable it.
+7. Export the generated image artifacts to the host. Record checksums, pmbootstrap version, pmaports commit, kernel package version, device package version and build logs in a local notes file outside the public repository if logs could contain device identifiers.
+8. Analyze the generated Android boot image offline. Compare its header version, page size, offsets, DTB placement, kernel and ramdisk layout with the handset's own stock boot image. Do not infer compatibility from the generic pmaports \`deviceinfo\` values alone.
+9. Review the exact partition map, Fastboot behavior and a tested restore path. The reference deviceinfo uses a Fastboot flash method and generates a boot image; that is not proof that this handset supports \`fastboot boot\`.
+10. Only after all checks above, consider a one-time test boot or a flash plan. Any phone write needs a separate explicit approval after backup and recovery review.
+
+## Important kernel-version note
+
+Nura's current published SDM660 package is \`7.2.15-r2\`. The upstream Linux 7.2 stable series has since reached its final 7.2.15 release, while the 7.3 series has continued receiving updates. For the first device bring-up, do not arbitrarily replace the known SDM660 package with generic 7.3 sources: first verify that the SDM660-specific kernel tree, panel drivers, DTBs and pmaports recipe have a compatible maintained update. A newer generic kernel version is not automatically a drop-in replacement for this device port.
+
+## Explicit blockers
+
+- Current pmaports recipe on the live upstream host has not yet been compared with the source mirror used during research.
+- Exact Shenchao variant selection inside the current pmbootstrap flow remains to be verified.
+- Stock ROM \`boot.img\` header/version and its partition metadata have not been inspected.
+- Fastboot USB communication from the Windows PC remains unresolved.
+- \`fastboot boot\` support, exact flash partition and a reliable recovery/restore procedure remain unverified.
+- No local build or device boot test has been performed.
+
+## Prohibited until separately reviewed and approved
+
+Do not run \`fastboot flash\`, \`fastboot erase\`, \`dd\` writes, bootloader unlock commands, format commands, or recovery restore commands as part of this build preparation. Do not put proprietary firmware, stock images, partition dumps, private keys or raw logs containing identifiers into this repository.
