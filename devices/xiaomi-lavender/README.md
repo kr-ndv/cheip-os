@@ -66,6 +66,17 @@ The firmware package is marked proprietary. Do not copy its firmware files into 
 
 The Shenchao panel package depends on `linux-postmarketos-qcom-sdm660`. Its package metadata describes it as the Redmi Note 7 Shenchao-panel variant. The published package-content index lists four installed paths: `/usr/share/deviceinfo/device-xiaomi-lavender-kernel-shenchao`, `/usr/share/deviceinfo/deviceinfo`, `/usr/share/mkinitfs/files/00-device-xiaomi-lavender-modules.files`, and `/usr/share/mkinitfs/modules/00-device-xiaomi-lavender.modules`. The public pmaports source snapshot inspected for this research contains the matching Shenchao module list: `msm`, `novatek-nvt-ts`, `panel-novatek-nt36672a`, `pmi8998_fg`, `qcom_smbx`, and `qcom-spmi-rradc`. Its Shenchao and Tianma module lists are identical in that snapshot. The base package's `kernel-cmdline.conf` contains `msm.prefer_mdp5=false`. These source files came from a public mirror whose kernel recipe is older than the currently published Nura kernel, so confirm the current upstream file contents before using them to generate a final image.
 
+## Shenchao DTS and driver cross-check — 2026-12-09
+
+The current SDM660 kernel branch `qcom-sdm660-7.2.15` was inspected directly. Its `sdm660-xiaomi-lavender-shenchao.dts` includes the common lavender platform DTS and identifies the board as `xiaomi,lavender-shenchao`. The Shenchao-specific nodes specify:
+
+- Novatek NT36672A touchscreen on `blsp_i2c1`, with `touchscreen-size-x = 1080` and `touchscreen-size-y = 2340`.
+- Touch interrupt on TLMM GPIO 67 and reset on TLMM GPIO 66.
+- Panel compatible strings `shenchao,fhdplus-video` and `novatek,nt36672a`.
+- Panel and touchscreen I/O supply references to `vreg_l11a_1p8`; panel positive/negative supplies reference `lcdb_fixed`.
+
+The matching 7.2.15 kernel `sdm660_defconfig` enables `CONFIG_DRM_MSM=m`, `CONFIG_DRM_PANEL_NOVATEK_NT36672A=m`, and `CONFIG_TOUCHSCREEN_NOVATEK_NVT_TS=m`. The panel driver explicitly checks for `shenchao,fhdplus-video` and applies Shenchao-specific initialization commands. The touchscreen driver is built as a module. This is a coherent source-level match between the handset's `/proc/cmdline` panel marker, the selected Shenchao DTS, and the kernel configuration. It still does not prove display or touch functionality on the user's handset until it boots and is physically tested.
+
 ## Detailed deviceinfo and kernel-output review — 2026-12-09
 
 A publicly mirrored pmaports device recipe exposes the lavender deviceinfo values used by its Android/fastboot-oriented port. This is a source snapshot, not yet verified byte-for-byte against the live GitLab source revision used for Nura's current build:
