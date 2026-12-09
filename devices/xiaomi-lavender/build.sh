@@ -12,12 +12,26 @@ pmb() {
     "$PMBOOTSTRAP" -j "$JOBS" -t "$TIMEOUT" "$@"
 }
 
+mkdir -p "$OUT_DIR"
+
 echo "== Select the confirmed lavender device and Shenchao panel variant =="
 pmb config device xiaomi-lavender
 pmb config kernel shenchao
-pmb status | tee "$OUT_DIR-pmbootstrap-status.txt"
+pmb status | tee "$OUT_DIR/pmbootstrap-status.txt"
 
-mkdir -p "$OUT_DIR"
+APORTS_DIR="$(pmb config aports | tail -n 1)"
+if [ ! -d "$APORTS_DIR/.git" ]; then
+    echo "pmbootstrap aports checkout not found at: $APORTS_DIR" >&2
+    exit 1
+fi
+APORTS_BRANCH="$(git -C "$APORTS_DIR" branch --show-current)"
+if [ "$APORTS_BRANCH" != "main" ]; then
+    echo "Expected Nura edge/main pmaports, found branch: $APORTS_BRANCH" >&2
+    echo "Refusing to build against a different package channel." >&2
+    exit 1
+fi
+
+echo "== Resolve the Shenchao device configuration =="
 pmb deviceinfo_parse --kernel shenchao xiaomi-lavender \
     | tee "$OUT_DIR/deviceinfo-shenchao.txt"
 
@@ -48,6 +62,7 @@ set -- "$OUT_DIR"/*.apk
         "device=xiaomi-lavender" \
         "kernel_variant=shenchao" \
         "architecture=aarch64" \
+        "pmaports_branch=$APORTS_BRANCH" \
         "build_stage=kernel-and-device-packages" \
         "phone_writes=none" > BUILD-MANIFEST.txt
 )
