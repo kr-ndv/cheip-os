@@ -35,13 +35,34 @@ The host is currently Windows 11, with about 20 GB free and temporarily no inter
    ```
 
    This device defines BOE, Shenchao and Tianma variants. Do not proceed unless the selected device is `xiaomi-lavender` and the selected kernel variant is `shenchao`.
-5. Run `pmbootstrap deviceinfo_parse --kernel shenchao xiaomi-lavender` and inspect the resolved values. Confirm that the active DTB resolves to `qcom/sdm660-xiaomi-lavender-shenchao`, that boot-image generation is enabled, and that the selected kernel package dependency is `linux-postmarketos-qcom-sdm660`.
-6. Build the SDM660 kernel and device package set through pmbootstrap. Confirm the resulting kernel release string, module tree, selected DTB and initramfs module list all agree. The Shenchao initramfs module list seen in the public source snapshot is `msm`, `novatek-nvt-ts`, `panel-novatek-nt36672a`, `pmi8998_fg`, `qcom_smbx`, and `qcom-spmi-rradc`; re-check it against the current upstream recipe at build time.
+5. Run `pmbootstrap deviceinfo_parse --kernel shenchao xiaomi-lavender` and inspect the resolved values. Confirm that the active DTB resolves to `qcom/sdm660-xiaomi-lavender-shenchao`, `append_dtb` and `generate_bootimg` are enabled, the flash method resolves to Fastboot, and the selected kernel package dependency is `linux-postmarketos-qcom-sdm660`. Record the vbmeta partition setting, but do not authorize a vbmeta write.
+6. Build the SDM660 kernel and device package set through pmbootstrap. Confirm the resulting kernel release string, module tree, selected DTB and initramfs module list all agree with the recipe above. Verify that the built kernel config contains the NT36672A panel, Novatek touchscreen, MSM DRM, DPU/MDP5 and SPMI RRADC options. Do not treat a successful compile as proof of hardware function.
 7. Build a plain console postmarketOS root filesystem / boot image only after the correct Shenchao variant is confirmed. Keep full-disk encryption disabled for the first laboratory image unless there is a clear reason to enable it.
 8. Export the generated image artifacts to the host. Record checksums, pmbootstrap version, pmaports commit, kernel package version, device package version and build logs in a local notes file outside the public repository if logs could contain device identifiers.
 9. Analyze the generated Android boot image offline. Compare its header version, page size, offsets, DTB placement, kernel and ramdisk layout with the handset's own stock boot image. Do not infer compatibility from the generic pmaports `deviceinfo` values alone.
 10. Review the exact partition map, including boot, recovery, dtbo and vbmeta, plus Fastboot behavior and a tested restore path. Reference Android trees list these partitions, but the live phone must be checked read-only. The reference deviceinfo uses a Fastboot flash method and generates a boot image; that is not proof that this handset supports fastboot boot.
 11. Only after all checks above, consider a one-time test boot or a flash plan. Any phone write needs a separate explicit approval after backup and recovery review.
+
+## Current upstream recipe verification — 2026-12-09
+
+The live Nura pmaports `main` recipe has now been checked directly in the public source mirror. This supersedes the older, incomplete recipe excerpts:
+
+- `device/testing/device-xiaomi-lavender/APKBUILD` is version `7-r2` and creates three kernel subpackages: `kernel-boe`, `kernel-shenchao`, and `kernel-tianma`. Each kernel subpackage depends on `linux-postmarketos-qcom-sdm660`.
+- The deviceinfo defines three explicit DTB variants: `qcom/sdm660-xiaomi-lavender-boe`, `qcom/sdm660-xiaomi-lavender-shenchao`, and `qcom/sdm660-xiaomi-lavender-tianma`. It sets `deviceinfo_append_dtb="true"`, `deviceinfo_generate_bootimg="true"`, and `deviceinfo_flash_method="fastboot"`.
+- The boot-image recipe values in that deviceinfo are base `0x00000000`, kernel offset `0x00008000`, ramdisk offset `0x01000000`, second offset `0x00f00000`, tags offset `0x00000100`, and page size `4096`. These are the current pmaports generator inputs; they are **not** proof that the resulting image is compatible with this handset's currently installed boot chain.
+- The recipe sets `deviceinfo_flash_fastboot_partition_vbmeta="vbmeta"`. Treat vbmeta as part of the generated device configuration and inspect the resulting pmbootstrap flash plan. Do not infer that a vbmeta write is needed or safe for this phone.
+- `kernel-cmdline.conf` contains `msm.prefer_mdp5=false`. The Shenchao and Tianma initramfs module lists are identical: `msm`, `novatek-nvt-ts`, `panel-novatek-nt36672a`, `pmi8998_fg`, `qcom_smbx`, and `qcom-spmi-rradc`.
+- The current SDM660 kernel APKBUILD is version `7.2.15-r2`, builds tag `v7.2.15-sdm660` with LLVM/Clang, and packages `/boot/vmlinuz`, `/boot/vmlinuz.efi`, modules and Qualcomm DTBs. The device package's `mkbootimg` dependency and `deviceinfo_generate_bootimg` setting establish the intended Android boot-image generation route.
+- The matching packaged kernel config explicitly enables `CONFIG_DRM_MSM=m`, `CONFIG_DRM_MSM_MDP5=y`, `CONFIG_DRM_MSM_DPU=y`, `CONFIG_DRM_MSM_DSI=y`, `CONFIG_DRM_PANEL_NOVATEK_NT36672A=m`, and `CONFIG_TOUCHSCREEN_NOVATEK_NVT_TS=m`. It also has `CONFIG_QCOM_SPMI_RRADC=m`. This is stronger evidence than merely finding driver source files: the published kernel build configuration selects the relevant display and touch modules. It still does not prove the modules load or that the display works on the handset.
+- The `msm.prefer_mdp5=false` kernel argument and enabled MDP5/DPU config should be kept together as upstream specifies; do not remove or rewrite the command-line setting without testing.
+
+Source files:
+- APKBUILD: https://github.com/external-mirrors/pmaports/blob/main/device/testing/device-xiaomi-lavender/APKBUILD
+- deviceinfo: https://github.com/external-mirrors/pmaports/blob/main/device/testing/device-xiaomi-lavender/deviceinfo
+- Shenchao initramfs modules: https://github.com/external-mirrors/pmaports/blob/main/device/testing/device-xiaomi-lavender/modules-initfs.shenchao
+- kernel command line: https://github.com/external-mirrors/pmaports/blob/main/device/testing/device-xiaomi-lavender/kernel-cmdline.conf
+- SDM660 kernel APKBUILD: https://github.com/external-mirrors/pmaports/blob/main/device/testing/linux-postmarketos-qcom-sdm660/APKBUILD
+- SDM660 kernel config: https://github.com/external-mirrors/pmaports/blob/main/device/testing/linux-postmarketos-qcom-sdm660/config-postmarketos-qcom-sdm660.aarch64
 
 ## Important kernel-version note
 
@@ -82,7 +103,7 @@ Before any image installation, compare these references with the actual device's
 
 ## Explicit blockers
 
-- Current pmaports recipe on the live upstream host has not yet been compared with the older public source mirror used during research. The Nura `edge` channel maps to the `main` pmaports branch; the SDM660 kernel source branch and Shenchao DTS have been checked separately.
+- The current Nura pmaports `main` recipe has been checked in the public source mirror. Before a local build, compare the exact checked-out pmaports commit with the documented recipe version and re-check that the package versions and config have not changed.
 - The Shenchao variant selection is documented by pmbootstrap; it still needs to be confirmed in the actual local `pmbootstrap init` output and resolved deviceinfo before building.
 - Stock ROM `boot.img` header/version and its partition metadata have not been inspected.
 - Fastboot USB communication from the Windows PC remains unresolved.
