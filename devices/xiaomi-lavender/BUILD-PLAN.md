@@ -40,7 +40,7 @@ The host is currently Windows 11, with about 20 GB free and temporarily no inter
 7. Build a plain console postmarketOS root filesystem / boot image only after the correct Shenchao variant is confirmed. Keep full-disk encryption disabled for the first laboratory image unless there is a clear reason to enable it.
 8. Export the generated image artifacts to the host. Record checksums, pmbootstrap version, pmaports commit, kernel package version, device package version and build logs in a local notes file outside the public repository if logs could contain device identifiers.
 9. Analyze the generated Android boot image offline. Compare its header version, page size, offsets, DTB placement, kernel and ramdisk layout with the handset's own stock boot image. Do not infer compatibility from the generic pmaports `deviceinfo` values alone.
-10. Review the exact partition map, Fastboot behavior and a tested restore path. The reference deviceinfo uses a Fastboot flash method and generates a boot image; that is not proof that this handset supports `fastboot boot`.
+10. Review the exact partition map, including boot, recovery, dtbo and vbmeta, plus Fastboot behavior and a tested restore path. Reference Android trees list these partitions, but the live phone must be checked read-only. The reference deviceinfo uses a Fastboot flash method and generates a boot image; that is not proof that this handset supports fastboot boot.
 11. Only after all checks above, consider a one-time test boot or a flash plan. Any phone write needs a separate explicit approval after backup and recovery review.
 
 ## Important kernel-version note
@@ -70,6 +70,16 @@ There is also a regional firmware mismatch to resolve before choosing a stock re
 
 The handset family launched with Android 9 (Pie); the supplied report shows a later MIUI 12.5 Android 10 vendor base. AOSP specifies boot header v1 for devices launched with Android 9 and v2 for devices launched with Android 10. Treat v1 as the first comparison hypothesis for this device family, not as a confirmed value: the actual stock/recovery boot image must be inspected before selecting the generated header version.
 
+## Partition and boot-chain reference cross-check
+
+Two public Android device trees for lavender provide additional reference data, but neither is a live partition dump from this handset:
+
+- The TeamWin TWRP android-9.0 device tree's recovery.fstab lists boot, recovery, dtbo, and vbmeta, as well as persist, modemst1, modemst2, fsc, and fsg. Treat the EFS/modem/persist partitions as especially sensitive; never overwrite them as part of a test.
+- The same TWRP BoardConfig.mk specifies 64 MiB boot and recovery partition sizes, a 4096-byte page size, base address 0x00000000, tags offset 0x00000100, and ramdisk offset 0x01000000. These are Android recovery build settings from that source branch, not verified live values or proof that a new Linux image fits.
+- The LineageOS lineage-20 lavender BoardConfig.mk sets BOARD_KERNEL_SEPARATED_DTBO := true, declares an 8 MiB DTBO image partition, and enables AVB. This reinforces that DTBO and verified-boot handling must be considered. Other recovery builds may configure AVB differently; do not assume AVB is disabled or enabled from a single community build configuration.
+
+Before any image installation, compare these references with the actual device's read-only Fastboot variables and partition metadata, and inspect the stock boot.img and dtbo.img. The reference trees help identify what to inspect; they do not authorize writing any partition.
+
 ## Explicit blockers
 
 - Current pmaports recipe on the live upstream host has not yet been compared with the older public source mirror used during research. The SDM660 kernel source branch and Shenchao DTS have been checked separately.
@@ -79,7 +89,10 @@ The handset family launched with Android 9 (Pie); the supplied report shows a la
 - `fastboot boot` support, exact flash partition and a reliable recovery/restore procedure remain unverified.
 - No local build or device boot test has been performed.
 
-pmbootstrap command documentation (includes `bootimg_analyze`): https://docs.nura.eco/pmbootstrap/main/usage.html
+TeamWin lavender recovery fstab: https://github.com/TeamWin/android_device_xiaomi_lavender/blob/android-9.0/recovery.fstab
+TeamWin lavender recovery BoardConfig: https://github.com/TeamWin/android_device_xiaomi_lavender/blob/android-9.0/BoardConfig.mk
+LineageOS lavender BoardConfig (AVB and separate DTBO reference): https://github.com/LineageOS/android_device_xiaomi_lavender/blob/lineage-20/BoardConfig.mk
+pmbootstrap command documentation (includes bootimg_analyze): https://docs.nura.eco/pmbootstrap/main/usage.html
 AOSP boot image header versions: https://source.android.com/docs/core/architecture/bootloader/boot-image-header
 Redmi Note 7 / 7S regional firmware reference: https://xmfirmwareupdater.com/miui/lavender/
 pmbootstrap multi-kernel selection source: https://gitlab.com/postmarketOS/pmbootstrap/-/blob/bd4a7d5d3f2c6fcdc7d42abeee1fd69d505db835/pmb/config/init.py
