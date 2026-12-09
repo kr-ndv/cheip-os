@@ -46,6 +46,20 @@ A third-party SourceForge project named `lavender postmarketos builds` lists Pla
 
 **Decision:** do not use these ZIPs as the first boot image or flash them through OrangeFox. Treat them as untrusted until the source tree, build recipe, archive contents, installer script and hardware variant can be independently audited. The project is a lead for further research only, not a replacement for our reproducible build.
 
+## Stock boot-image and ROM-region investigation
+
+The supplied Android report previously showed a vendor fingerprint resembling `MIUI 12.5.3.0.QFGMIXM`, which corresponds to a Global Android 10 Redmi Note 7 firmware build. AOSP's boot-image documentation says Android 10 uses boot image header version 2. This is a useful expectation to check, **not a substitute for inspecting the actual boot image**: the phone currently runs a custom ROM, and its current boot/recovery images may not match the old vendor fingerprint.
+
+Use pmbootstrap's supported analyzer on a locally obtained copy of the relevant boot image:
+
+```sh
+pmbootstrap bootimg_analyze /path/to/boot.img
+```
+
+The analyzer also supports recovery images. Record the reported header version, page size, kernel/ramdisk sizes, command line and DTB handling. Keep the image and analysis output private/off-repository if they contain device identifiers.
+
+There is also a regional firmware mismatch to resolve before choosing a stock restore package. The phone was sold as a Redmi Note 7S in India, where firmware listings show a separate India `QFGINXM` build; the reported `QFGMIXM` string is Global. Do not download or restore a Global ROM solely because that vendor property appears in the report. Verify the handset's current full build string and original sales region first. Neither fingerprint string nor region has been independently verified from the bootloader or original packaging.
+
 ## Explicit blockers
 
 - Current pmaports recipe on the live upstream host has not yet been compared with the older public source mirror used during research. The SDM660 kernel source branch and Shenchao DTS have been checked separately.
@@ -55,7 +69,9 @@ A third-party SourceForge project named `lavender postmarketos builds` lists Pla
 - \`fastboot boot\` support, exact flash partition and a reliable recovery/restore procedure remain unverified.
 - No local build or device boot test has been performed.
 
-pmbootstrap command documentation: https://docs.nura.eco/pmbootstrap/main/usage.html
+pmbootstrap command documentation (includes `bootimg_analyze`): https://docs.nura.eco/pmbootstrap/main/usage.html
+AOSP boot image header versions: https://source.android.com/docs/core/architecture/bootloader/boot-image-header
+Redmi Note 7 / 7S regional firmware reference: https://xmfirmwareupdater.com/miui/lavender/
 pmbootstrap multi-kernel selection source: https://gitlab.com/postmarketOS/pmbootstrap/-/blob/bd4a7d5d3f2c6fcdc7d42abeee1fd69d505db835/pmb/config/init.py
 Kernel source branch: https://github.com/sdm660-mainline/linux/tree/qcom-sdm660-7.2.15
 Shenchao DTS: https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender-shenchao.dts
