@@ -132,6 +132,8 @@ No subsystem is marked as working until tested on this exact phone.
 
 ## Initial Cheip OS integration groundwork — 2026-12-09
 
+The staged build procedure and host-environment constraints are tracked in [BUILD-PLAN.md](BUILD-PLAN.md).
+
 A draft `device.json` has now been added with `status: port`, `arch: aarch64`, `pmos_device: xiaomi-lavender`, no claimed working subsystems, and an `emmc` install target. The `missing` entries deliberately mean **not yet verified** in this initial metadata; they are not claims that the hardware is broken. No `install.json`, kernel package, device tree patch, boot script or installer match rules have been added because the actual install and boot method has not been proven.
 
 Xiaomi's official Redmi Note 7 India specifications list eMMC 5.1 storage, Snapdragon 660 and Adreno 512. This supports the generic `emmc` storage classification only; it does not identify the target phone's partition map or an installation sequence.
