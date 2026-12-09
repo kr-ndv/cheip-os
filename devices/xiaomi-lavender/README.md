@@ -64,7 +64,7 @@ The SDM660 SoC package provides an Adreno quirk script. The upstream pmaports hi
 
 The firmware package is marked proprietary. Do not copy its firmware files into this repository or redistribute them. Consume the supported postmarketOS package through its normal build/package mechanism if licensing and repository policy permit.
 
-The Shenchao panel package depends on `linux-postmarketos-qcom-sdm660`. Its package metadata describes it as the Redmi Note 7 Shenchao-panel variant. The package contents index exposes deviceinfo and mkinitfs module/file lists, which must be checked against the exact kernel package before building.
+The Shenchao panel package depends on `linux-postmarketos-qcom-sdm660`. Its package metadata describes it as the Redmi Note 7 Shenchao-panel variant. The published package-content index lists four installed paths: `/usr/share/deviceinfo/device-xiaomi-lavender-kernel-shenchao`, `/usr/share/deviceinfo/deviceinfo`, `/usr/share/mkinitfs/files/00-device-xiaomi-lavender-modules.files`, and `/usr/share/mkinitfs/modules/00-device-xiaomi-lavender.modules`. The index confirms that these files are packaged, but does not expose their contents in the page view available during this research. Their exact DTB selection, module names and initramfs contents therefore remain unverified.
 
 ## Boot-image strategy research — 2026-12-09
 
@@ -85,7 +85,7 @@ The user's Fastboot commands currently fail on Windows, so no bootloader variabl
 
 ## Boot and install status
 
-- The supplied Android report lists bootloader properties that appear locked / verified boot green, but explicitly warns that these properties are untrusted. The user reports that the bootloader is unlocked because the handset is running a custom ROM and OrangeFox custom recovery. Treat unlocked status as user-confirmed but not independently verified through Fastboot yet.
+- The supplied Android report lists bootloader properties that appear locked / verified boot green, but explicitly warns that these properties are untrusted. The user reports that the bootloader is unlocked because the handset is running a custom ROM and OrangeFox custom recovery. Treat unlocked status as user-reported, but not independently verified through Fastboot yet.
 - The device's supported postmarketOS boot/install procedure has not yet been verified against the current package recipe and the handset's actual bootloader. Fastboot commands have not yet succeeded from the user's Windows 11 PC; USB/driver or mode diagnosis remains open.
 - No supported `fastboot boot` procedure has been demonstrated for this device in this project.
 - No lavender-specific prebuilt image was identified in the current Nura image listings during this research.
@@ -100,7 +100,7 @@ No subsystem is marked as working until tested on this exact phone.
 | Subsystem | Status |
 |---|---|
 | Boot chain / postmarketOS boot | Not tested; boot method unverified |
-| Display and backlight | Not tested; panel variant unknown |
+| Display and backlight | Not tested; Shenchao NT36672A configuration indicated by kernel cmdline |
 | Touchscreen | Not tested |
 | USB networking / SSH | Not tested |
 | Battery and charging | Not tested |
@@ -129,11 +129,11 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 
 ## Next steps
 
-1. Inspect Fastboot product and unlock-state variables read-only; separately verify Xiaomi's current unlock requirements before any unlock attempt.
-2. Identify the display panel using a reliable device-side or physical method before selecting BOE, Shenchao or Tianma support.
-3. Review the current postmarketOS device recipe, kernel package and boot image format to establish the supported install/boot procedure.
+1. Obtain the exact Shenchao deviceinfo fragment and initramfs module/file-list contents from the pmaports/APKBrowser source, then trace the selected DTB and kernel package configuration.
+2. Review the complete current device recipe and kernel build recipe, including the actual `mkbootimg` command/header configuration, to establish the supported image format and install method.
+3. Diagnose the Windows Fastboot connection only if needed for read-only product/unlock queries; the user reports an unlocked bootloader, so do not start an unlock procedure.
 4. Complete personal-data and stock-firmware backup planning and confirm a recovery path.
-5. Prepare a Linux/postmarketOS build environment and build a plain console image using the existing `lavender` device and SDM660 kernel support.
+5. When the PC has internet access and a suitable Linux build environment, prepare the build workspace and build a plain console image using the existing `lavender` device and SDM660 kernel support.
 6. Boot plain postmarketOS first; only then bring up and test hardware in the order specified in `docs/PORTING.md`.
 7. Integrate Cheip OS only after the postmarketOS base is stable and the Cheip OS kernel/image pipeline gaps are addressed.
 
@@ -143,7 +143,8 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 - [Nura: BOE panel package 7-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender-kernel-boe)
 - [Nura: Shenchao panel package 7-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender-kernel-shenchao)
 - [Nura: Tianma panel package 7-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/device-xiaomi-lavender-kernel-tianma)
-- [Nura: SDM660 close-to-mainline kernel 7.2.15-r2](https://pkgs.nura.eco/package/main/postmarketos/aarch64/linux-postmarketos-qcom-sdm660)
+- [Nura: SDM660 close-to-mainline kernel package](https://pkgs.nura.eco/package/main/postmarketos/aarch64/linux-postmarketos-qcom-sdm660)
+- [Nura: Shenchao package contents index](https://pkgs.nura.eco/contents?arch=aarch64&branch=main&file=&name=device-xiaomi-lavender-kernel-shenchao&page=1&path=&repo=postmarketos)
 - [postmarketOS lavender hardware enablement history, MR 4897](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/4897)
 - [Original postmarketOS lavender port history, MR 1095](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/1095)
 - [Upstream Linux device tree: sdm660-xiaomi-lavender.dts](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/refs/heads/master/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender.dts)
