@@ -99,6 +99,12 @@ The mirror provenance is now explicit: `pmOS-comet/pmaports` has one `master` br
 
 Xiaomi's launch-era Redmi Note 7 software was Android 9 (Pie), while this handset's supplied report identifies a later MIUI 12.5 Android 10 vendor base. AOSP specifies boot header v1 for devices launched with Android 9 and v2 for devices launched with Android 10. Therefore, do not infer header v2 solely from the later Android 10 vendor fingerprint: v1 is the more relevant initial hypothesis for this device family. The actual stock/recovery boot image must still be analyzed before selecting any output header version.
 
+## Stock boot image and firmware-region checks — 2026-12-09
+
+The supplied Android report previously exposed a vendor fingerprint resembling `MIUI 12.5.3.0.QFGMIXM`, a Global Android 10 build identifier. AOSP specifies Android 10 boot images use header version 2, so v2 is a useful expectation if that vendor fingerprint accurately represents the stock vendor baseline. The actual boot image used by the installed custom ROM has not been inspected and may differ. Use `pmbootstrap bootimg_analyze` on the actual boot image or recovery image before selecting `mkbootimg` settings.
+
+There is a regional firmware mismatch to resolve before selecting a stock recovery package: the handset is described by the user as a Redmi Note 7S sold in India, while the report's vendor fingerprint ends in `MIXM` (Global). Firmware listings show a separate India `QFGINXM` build for Redmi Note 7 / 7S. Do not restore a Global ROM solely because the old vendor property appears in the report. Confirm the phone's full current build string and original region first. No regional stock image has been downloaded or selected.
+
 ## Boot-image strategy research — 2026-12-09
 
 The published postmarketOS device-package metadata shows that the lavender device package depends on `mkbootimg` and the SDM660 kernel package. A pmaports recipe history also shows the deviceinfo selecting a Qualcomm SDM660 lavender DTB, enabling DTB append, and enabling kernel flashing on update. This establishes that the maintained port is designed around the Android boot-image/deviceinfo workflow; it does not by itself prove that a generated image can be safely booted on this handset.
@@ -192,7 +198,9 @@ See [BUILD-PLAN.md](BUILD-PLAN.md) for the staged host-side build procedure and 
 - [Nura: current SDM660 kernel package contents](https://pkgs.nura.eco/contents?arch=aarch64&branch=main&file=&name=linux-postmarketos-qcom-sdm660&page=1&path=&repo=postmarketos)
 - [Xiaomi India: Redmi Note 7 specifications (eMMC 5.1)](https://www.mi.com/in/redmi-note-7/specs/)
 - [Public pmaports snapshot mirror (latest commit 2026-03-11; not the current Nura source tree)](https://github.com/pmOS-comet/pmaports/tree/master/device/testing/device-xiaomi-lavender)
-- [pmbootstrap usage and image export documentation](https://docs.nura.eco/pmbootstrap/main/usage.html)
+- [pmbootstrap usage, bootimg_analyze and image export documentation](https://docs.nura.eco/pmbootstrap/main/usage.html)
+- [AOSP boot image header versions](https://source.android.com/docs/core/architecture/bootloader/boot-image-header)
+- [Redmi Note 7 / 7S regional firmware reference (region builds)](https://xmfirmwareupdater.com/miui/lavender/)
 - [Android Open Source Project: boot image header versions](https://source.android.com/docs/core/architecture/bootloader/boot-image-header)
 - [Redmi Note 7 launch-era Android 9 software confirmation](https://www.indiatoday.in/technology/android-os/story/xiaomi-reveals-full-list-of-mi-and-redmi-phones-to-get-android-9-pie-update-check-if-your-phone-is-there-1477936-2019-03-14)
 - [Nura: Shenchao package contents index](https://pkgs.nura.eco/contents?arch=aarch64&branch=main&file=&name=device-xiaomi-lavender-kernel-shenchao&page=1&path=&repo=postmarketos)
