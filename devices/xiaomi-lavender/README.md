@@ -170,6 +170,8 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 
 ## Next steps
 
+See [BUILD-PLAN.md](BUILD-PLAN.md) for the staged host-side build procedure and the unresolved boot/recovery checks.
+
 1. When the current pmaports source is reachable, confirm that the live Shenchao deviceinfo and 7.2.15 kernel recipe still match the public source snapshot inspected here.
 2. Obtain and inspect this handset's stock boot image header; confirm its partition map and whether its bootloader supports temporary boot. The published deviceinfo only confirms the reference port's fastboot image workflow.
 3. Diagnose the Windows Fastboot connection for read-only product/unlock queries; the user reports an unlocked bootloader, so do not start an unlock procedure.
@@ -199,9 +201,7 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 - [SDM660 kernel defconfig](https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/arch/arm64/configs/sdm660_defconfig)
 - [NT36672A panel module mapping](https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/drivers/gpu/drm/panel/Makefile)
 - [Novatek touchscreen driver](https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/drivers/input/touchscreen/novatek-nvt-ts.c)
-- [SDM660 kernel defconfig for 7.2.15](https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/arch/arm64/configs/sdm660_defconfig)
 - [Novatek NT36672A DRM panel driver](https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/drivers/gpu/drm/panel/panel-novatek-nt36672a.c)
-- [Novatek NVT touchscreen driver](https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/drivers/input/touchscreen/novatek-nvt-ts.c)
 - [Upstream Linux device tree: sdm660-xiaomi-lavender.dts](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/refs/heads/master/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender.dts)
 - [Upstream DRM panel-driver work for Shenchao and Tianma NT36672A panels](https://repo.or.cz/drm/drm-tip.git/commit/8258a37702b9b9cf27f5c0ea07625e3e6bd74f5a)
 - [Current lk2nd supported-device list](https://github.com/msm8916-mainline/lk2nd/blob/main/Documentation/devices.md)
