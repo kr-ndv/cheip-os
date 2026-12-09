@@ -46,6 +46,13 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           echo "PMBOOTSTRAP=$HOME/.local/bin/pmbootstrap" >> "$GITHUB_ENV"
 
+      - name: Preselect lavender, Shenchao, and console-only UI
+        run: |
+          pmbootstrap config device xiaomi-lavender
+          pmbootstrap config kernel shenchao
+          pmbootstrap config ui none
+          pmbootstrap config extra_packages none
+
       - name: Initialize pmbootstrap on Nura edge
         shell: bash
         run: |
