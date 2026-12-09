@@ -109,6 +109,14 @@ There is a regional firmware mismatch to resolve before selecting a stock recove
 
 The TeamWin TWRP device tree for lavender (Android 9 branch) lists boot, recovery, dtbo, vbmeta, persist, modemst1, modemst2, fsc and fsg in its recovery fstab. Its BoardConfig records 64 MiB boot and recovery sizes, page size 4096, base 0x00000000, tags offset 0x00000100 and ramdisk offset 0x01000000. The LineageOS lineage-20 device tree separately declares BOARD_KERNEL_SEPARATED_DTBO, an 8 MiB DTBO partition and AVB enabled. These are community Android build references, not a live dump from this handset; the actual partition table and verified-boot behaviour must be checked read-only before any image write. In particular, do not treat the old partition sizes or offsets as confirmed current device values.
 
+## Current Nura build recipe verified — 2026-12-09
+
+The current public pmaports `main` recipe has now been inspected directly. The lavender device package is `7-r2` and exposes BOE, Shenchao and Tianma kernel subpackages. Each depends on `linux-postmarketos-qcom-sdm660`. Its deviceinfo has an explicit Shenchao DTB, enables DTB append and Android boot-image generation, and declares Fastboot as the generic flash method. The image-generation offsets and 4096-byte page size are recorded in [BUILD-PLAN.md](BUILD-PLAN.md); they are build recipe values, not confirmation that the generated image can be flashed to this particular phone.
+
+The matching SDM660 kernel package is `7.2.15-r2`. Its published kernel config enables the MSM DRM driver with DPU and MDP5 support, MIPI DSI, the Novatek NT36672A panel module, the Novatek touchscreen module and the Qualcomm SPMI RRADC module. The Shenchao initramfs module list matches those device requirements. The kernel command-line config also specifies `msm.prefer_mdp5=false`; retain this upstream setting unless a tested reason to change it is found. This provides strong source/configuration evidence for the display and touch stack, but no on-device postmarketOS display or touch test has been completed.
+
+The deviceinfo also declares a `vbmeta` Fastboot partition setting. Do not infer that vbmeta should be written during this port; inspect the generated pmbootstrap action plan and the handset's actual verified-boot state before considering any write. See [BUILD-PLAN.md](BUILD-PLAN.md) for the exact recipe links and pre-build verification steps.
+
 ## Boot-image strategy research — 2026-12-09
 
 The published postmarketOS device-package metadata shows that the lavender device package depends on `mkbootimg` and the SDM660 kernel package. A pmaports recipe history also shows the deviceinfo selecting a Qualcomm SDM660 lavender DTB, enabling DTB append, and enabling kernel flashing on update. This establishes that the maintained port is designed around the Android boot-image/deviceinfo workflow; it does not by itself prove that a generated image can be safely booted on this handset.
@@ -213,6 +221,11 @@ See [PHONE-READONLY-CHECKS.md](PHONE-READONLY-CHECKS.md) for the non-writing And
 - [Original postmarketOS lavender port history, MR 1095](https://gitlab.com/postmarketOS/pmaports/-/merge_requests/1095)
 - [SDM660 kernel source branch 7.2.15](https://github.com/sdm660-mainline/linux/tree/qcom-sdm660-7.2.15)
 - [SDM660 Shenchao device tree source](https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/arch/arm64/boot/dts/qcom/sdm660-xiaomi-lavender-shenchao.dts)
+- [Current Nura lavender device APKBUILD](https://github.com/external-mirrors/pmaports/blob/main/device/testing/device-xiaomi-lavender/APKBUILD)
+- [Current Nura lavender deviceinfo](https://github.com/external-mirrors/pmaports/blob/main/device/testing/device-xiaomi-lavender/deviceinfo)
+- [Current Shenchao initramfs modules](https://github.com/external-mirrors/pmaports/blob/main/device/testing/device-xiaomi-lavender/modules-initfs.shenchao)
+- [Current SDM660 kernel APKBUILD](https://github.com/external-mirrors/pmaports/blob/main/device/testing/linux-postmarketos-qcom-sdm660/APKBUILD)
+- [Current SDM660 packaged kernel config](https://github.com/external-mirrors/pmaports/blob/main/device/testing/linux-postmarketos-qcom-sdm660/config-postmarketos-qcom-sdm660.aarch64)
 - [SDM660 kernel defconfig](https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/arch/arm64/configs/sdm660_defconfig)
 - [NT36672A panel module mapping](https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/drivers/gpu/drm/panel/Makefile)
 - [Novatek touchscreen driver](https://github.com/sdm660-mainline/linux/blob/qcom-sdm660-7.2.15/drivers/input/touchscreen/novatek-nvt-ts.c)
