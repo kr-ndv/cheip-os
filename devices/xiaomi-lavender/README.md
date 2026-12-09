@@ -121,16 +121,17 @@ The deviceinfo also declares a `vbmeta` Fastboot partition setting. Do not infer
 
 The published postmarketOS device-package metadata shows that the lavender device package depends on `mkbootimg` and the SDM660 kernel package. A pmaports recipe history also shows the deviceinfo selecting a Qualcomm SDM660 lavender DTB, enabling DTB append, and enabling kernel flashing on update. This establishes that the maintained port is designed around the Android boot-image/deviceinfo workflow; it does not by itself prove that a generated image can be safely booted on this handset.
 
-The current Shenchao panel package is a separate device subpackage that depends on `linux-postmarketos-qcom-sdm660`. Its published package contents include a Shenchao-specific deviceinfo fragment and initramfs module/file lists. The pmaports history says Shenchao shares the Tianma panel driver/module list and that the variant uses the Qualcomm DPU display driver.
+The current Shenchao panel package is a separate device subpackage that depends on `linux-postmarketos-qcom-sdm660`. Its published package contents include a Shenchao-specific deviceinfo fragment and initramfs module/file lists. The current packaged kernel configuration enables both MSM MDP5 and DPU support, while the device kernel command-line fragment sets `msm.prefer_mdp5=false`; the Shenchao and Tianma variants share the same initramfs module list.
 
 **Working hypothesis:** first investigate a standard Android boot-image path using the maintained SDM660 kernel and Shenchao device package. Do not design or build a custom lk2nd port unless the actual boot-image path proves unavailable. This is a hypothesis, not a verified boot procedure.
 
-Before any device write or test boot, verify from the exact current pmaports recipe:
-- boot image header/version and mkbootimg arguments;
+Before any device write or test boot, verify from the exact current pmaports recipe and the handset itself:
+- boot image header/version and generated mkbootimg arguments (the recipe specifies offsets and page size but not a confirmed compatible header version);
 - kernel image format and appended DTB selection;
 - base, offsets, page size, cmdline and any vendor_boot/init_boot requirements;
 - whether the target boot partition accepts a temporary boot or requires a partition write;
-- exact partition names and recovery/restore procedure for this handset.
+- exact partition names and recovery/restore procedure for this handset;
+- whether the generated vbmeta action is required at all. The generic deviceinfo names a vbmeta partition, but no vbmeta write is approved.
 
 The user's Fastboot commands currently fail on Windows, so no bootloader variables or boot-image capability have been confirmed through Fastboot. The user reports the bootloader is unlocked and OrangeFox is installed; no assumption about temporary boot support should be made from that alone.
 
@@ -190,11 +191,11 @@ See [BUILD-PLAN.md](BUILD-PLAN.md) for the staged host-side build procedure and 
 
 See [PHONE-READONLY-CHECKS.md](PHONE-READONLY-CHECKS.md) for the non-writing Android/OrangeFox inspection commands used to collect the real partition names and boot properties.
 
-1. When the current pmaports source is reachable, confirm that the live Shenchao deviceinfo and 7.2.15 kernel recipe still match the public source snapshot inspected here.
-2. Obtain and inspect this handset's stock boot image header; confirm its partition map and whether its bootloader supports temporary boot. The published deviceinfo only confirms the reference port's fastboot image workflow.
+1. When the PC is online, compare its checked-out pmaports `main` commit with the public source mirror snapshot documented here and confirm package versions have not changed.
+2. Obtain and inspect this handset's current and stock boot images; confirm its partition map and whether its bootloader supports temporary boot. The published deviceinfo specifies Android boot-image generation and a generic Fastboot flash method, but does not prove that temporary boot is supported or that a vbmeta write is safe.
 3. Diagnose the Windows Fastboot connection for read-only product/unlock queries; the user reports an unlocked bootloader, so do not start an unlock procedure.
 4. Complete personal-data and stock-firmware backup planning and confirm a tested recovery route.
-5. When the PC has internet access and a suitable Linux build environment, prepare the build workspace and build a plain console image using the existing `lavender` device and SDM660 kernel support.
+5. When the PC has internet access and a suitable Linux build environment, select Nura `edge`, initialize `xiaomi-lavender`, explicitly choose the `shenchao` kernel variant, inspect `deviceinfo_parse`, and build a plain console image using the existing SDM660 kernel support.
 6. Boot plain postmarketOS first; only then bring up and test hardware in the order specified in `docs/PORTING.md`.
 7. Integrate Cheip OS only after the postmarketOS base is stable and the Cheip OS kernel/image pipeline gaps are addressed.
 
