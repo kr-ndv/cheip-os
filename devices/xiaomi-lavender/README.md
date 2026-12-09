@@ -178,6 +178,8 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 
 ## Next steps
 
+See [BUILD-PLAN.md](BUILD-PLAN.md) for the staged host-side build procedure and the unresolved boot/recovery checks.
+
 1. When the current pmaports source is reachable, confirm that the live Shenchao deviceinfo and 7.2.15 kernel recipe still match the public source snapshot inspected here.
 2. Obtain and inspect this handset's stock boot image header; confirm its partition map and whether its bootloader supports temporary boot. The published deviceinfo only confirms the reference port's fastboot image workflow.
 3. Diagnose the Windows Fastboot connection for read-only product/unlock queries; the user reports an unlocked bootloader, so do not start an unlock procedure.
@@ -199,7 +201,6 @@ The repository's `docs/OTA.md` currently marks device-kernel build/sign integrat
 - [pmbootstrap usage, bootimg_analyze and image export documentation](https://docs.nura.eco/pmbootstrap/main/usage.html)
 - [AOSP boot image header versions](https://source.android.com/docs/core/architecture/bootloader/boot-image-header)
 - [Redmi Note 7 / 7S regional firmware reference (region builds)](https://xmfirmwareupdater.com/miui/lavender/)
-- [Android Open Source Project: boot image header versions](https://source.android.com/docs/core/architecture/bootloader/boot-image-header)
 - [TeamWin lavender recovery fstab](https://github.com/TeamWin/android_device_xiaomi_lavender/blob/android-9.0/recovery.fstab)
 - [TeamWin lavender recovery BoardConfig](https://github.com/TeamWin/android_device_xiaomi_lavender/blob/android-9.0/BoardConfig.mk)
 - [LineageOS lavender BoardConfig (AVB and separate DTBO reference)](https://github.com/LineageOS/android_device_xiaomi_lavender/blob/lineage-20/BoardConfig.mk)
