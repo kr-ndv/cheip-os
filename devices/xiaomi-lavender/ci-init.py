@@ -44,7 +44,7 @@ def main() -> int:
     # Current pmbootstrap prompts have descriptive text before
     # their default value (e.g. "Location of the 'work' path.").
     # Match the final [default]: token rather than hard-coding the label.
-    default_prompt = re.compile(r"\[[^\]\r\n]*\]:\s*$")
+    default_prompt = re.compile(r"\[[^\]\r\n]*\]\s*:\s*$")
     # These two device-selection prompts may have no default value.
     device_prompt = re.compile(r"(?:Vendor|Device codename):\s*$")
     confirm_prompt = re.compile(r"\[(?:Y/n|y/N|y/n|N/y)\]\s*:?\s*$")
