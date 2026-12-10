@@ -1,6 +1,6 @@
 # Xiaomi Redmi Note 7 / Redmi Note 7S (`lavender`) — Cheip OS port
 
-**Port status: `port` — research and preparation only.**  
+**Port status: `port` — research completed for the first remote kernel/device package build; hardware bring-up has not started.**  
 **Maintainer:** `kr-ndv`  
 **Hardware testing:** not started  
 **Cheip OS boot test:** not performed
@@ -149,13 +149,11 @@ The raw report is intentionally not committed because the kernel command line co
 
 ## Boot and install status
 
-- The supplied Android report lists bootloader properties that appear locked / verified boot green, but explicitly warns that these properties are untrusted. The user reports that the bootloader is unlocked because the handset is running a custom ROM and OrangeFox custom recovery. Treat unlocked status as user-reported, but not independently verified through Fastboot yet.
-- The device's supported postmarketOS boot/install procedure has not yet been verified against the current package recipe and the handset's actual bootloader. Fastboot commands have not yet succeeded from the user's Windows 11 PC; USB/driver or mode diagnosis remains open.
-- No supported `fastboot boot` procedure has been demonstrated for this device in this project.
-- No official lavender image was identified in the current Nura image listings during this research. A third-party SourceForge project lists Plasma Mobile/Desktop recovery ZIPs posted 2026-11-07, but its code page has no visible source commits and its recovery instructions are vague. These archives are treated as untrusted and must not be flashed; see [BUILD-PLAN.md](BUILD-PLAN.md).
-- Do not flash or install anything based only on the package listing.
-
-A safe next check is to read the phone's actual Fastboot variables (product and unlock state) without flashing. This requires entering Fastboot mode, but the inspection commands themselves are read-only. Do not proceed to unlocking or flashing until backups and the recovery route have been reviewed and explicitly approved.
+- The user has confirmed that the bootloader is unlocked and the phone enters bootloader Fastboot mode (not FastbootD). Read-only Fastboot communication from the PC has also been confirmed. Do not repeat the basic codename, unlock or mode checks.
+- The maintained Nura lavender package recipe uses an Android boot-image workflow and Fastboot as its generic flash method. This does not prove that this handset supports `fastboot boot`, nor does it authorize a partition write.
+- The Shenchao NT36672A panel variant is selected for the first build based on the handset's live kernel command line.
+- No postmarketOS image has yet been validated or booted on this handset. Third-party recovery ZIPs remain untrusted and must not be flashed; see [BUILD-PLAN.md](BUILD-PLAN.md).
+- Preserve all sensitive partitions and do not perform any phone write until the image, partition target, backup and recovery path have been independently reviewed and separately approved.
 
 ## Bring-up status on this handset
 
@@ -248,3 +246,8 @@ See [PHONE-READONLY-CHECKS.md](PHONE-READONLY-CHECKS.md) for the non-writing And
 - [Upstream DRM panel-driver work for Shenchao and Tianma NT36672A panels](https://repo.or.cz/drm/drm-tip.git/commit/8258a37702b9b9cf27f5c0ea07625e3e6bd74f5a)
 - [Current lk2nd supported-device list](https://github.com/msm8916-mainline/lk2nd/blob/main/Documentation/devices.md)
 - [LineageOS device information for lavender](https://lineageos.github.io/lineage_wiki/devices/lavender/)
+
+
+## Remote package build status — 2026-12-10
+
+A GitHub Actions workflow is configured to build the Nura SDM660 kernel and lavender Shenchao device APK packages on a hosted Ubuntu runner. The first runs stopped before compilation because the automated pmbootstrap initializer did not handle a line-wrapped work-directory prompt. That prompt matcher has been fixed in `ci-init.py`. A corrected run is still pending; the previous failed runs did not compile the kernel. The package workflow uploads APK artifacts only, not a flashable image. See [BUILD-PLAN.md](BUILD-PLAN.md) for the build sequence and safety gates.
