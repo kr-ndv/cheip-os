@@ -168,3 +168,12 @@ A Windows ADB report was received from the target handset. The raw report is kep
 The user has confirmed directly that the bootloader is unlocked and the phone boots into the bootloader's Fastboot mode, not Android userspace FastbootD. This supersedes the earlier plan to establish unlock state through additional `getvar` checks. The Android ADB report's `green` / `locked` properties conflict with the direct confirmation and should be treated as unreliable or inherited Android-side values, not as a reason to re-check the already-confirmed state.
 
 Still not established: whether this bootloader supports `fastboot boot`, and whether the generated postmarketOS boot image matches the device's boot-image header, DTB/DTBO and AVB requirements. Host-to-bootloader Fastboot communication has been confirmed by the user's successful read-only checks. No flash, erase, vbmeta write or temporary boot has been attempted or authorized.
+
+
+## Remote build attempt and CI correction — 2026-12-10
+
+The fork contains a GitHub Actions workflow at `.github/workflows/lavender-kernel-build.yml`. It runs on an Ubuntu hosted runner and is intended to build the Nura SDM660 kernel package plus the lavender Shenchao device packages, then upload APK packages and checksums as a build artifact. It explicitly does not flash or communicate with the handset. This is a package-build stage, not yet a flashable postmarketOS image or a Cheip OS release image.
+
+The first CI attempts reached the `pmbootstrap init` step but timed out at the initial work-directory prompt. The CI log showed pmbootstrap printing the prompt's closing bracket and colon on separate lines, while `ci-init.py` expected them to be adjacent. The prompt matcher was corrected on 2026-12-10 to allow whitespace/newlines between `]` and `:`. No kernel compilation occurred in those failed attempts. The corrected workflow has not yet been observed running successfully; a new workflow run must be started from GitHub Actions if the push-triggered run is not created automatically.
+
+After a successful package build, inspect the artifact contents, kernel release/config, DTB selection, Shenchao module list and checksums. Only then proceed to building a plain console postmarketOS rootfs/boot image. Do not call the APK artifact flashable, and do not flash or temporary-boot anything without separate image-format and recovery review.
